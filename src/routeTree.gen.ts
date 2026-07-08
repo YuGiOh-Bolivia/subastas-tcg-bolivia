@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SubastaIdRouteImport } from './routes/subasta.$id'
 import { Route as PerfilCompletarRouteImport } from './routes/perfil.completar'
+import { Route as BusquedaIdRouteImport } from './routes/busqueda.$id'
 import { Route as AuthenticatedPublicarRouteImport } from './routes/_authenticated/publicar'
 
 const AuthRoute = AuthRouteImport.update({
@@ -40,6 +41,11 @@ const PerfilCompletarRoute = PerfilCompletarRouteImport.update({
   path: '/perfil/completar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BusquedaIdRoute = BusquedaIdRouteImport.update({
+  id: '/busqueda/$id',
+  path: '/busqueda/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedPublicarRoute = AuthenticatedPublicarRouteImport.update({
   id: '/publicar',
   path: '/publicar',
@@ -50,6 +56,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/publicar': typeof AuthenticatedPublicarRoute
+  '/busqueda/$id': typeof BusquedaIdRoute
   '/perfil/completar': typeof PerfilCompletarRoute
   '/subasta/$id': typeof SubastaIdRoute
 }
@@ -57,6 +64,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/publicar': typeof AuthenticatedPublicarRoute
+  '/busqueda/$id': typeof BusquedaIdRoute
   '/perfil/completar': typeof PerfilCompletarRoute
   '/subasta/$id': typeof SubastaIdRoute
 }
@@ -66,20 +74,34 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/publicar': typeof AuthenticatedPublicarRoute
+  '/busqueda/$id': typeof BusquedaIdRoute
   '/perfil/completar': typeof PerfilCompletarRoute
   '/subasta/$id': typeof SubastaIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/publicar' | '/perfil/completar' | '/subasta/$id'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/publicar'
+    | '/busqueda/$id'
+    | '/perfil/completar'
+    | '/subasta/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/publicar' | '/perfil/completar' | '/subasta/$id'
+  to:
+    | '/'
+    | '/auth'
+    | '/publicar'
+    | '/busqueda/$id'
+    | '/perfil/completar'
+    | '/subasta/$id'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/publicar'
+    | '/busqueda/$id'
     | '/perfil/completar'
     | '/subasta/$id'
   fileRoutesById: FileRoutesById
@@ -88,6 +110,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  BusquedaIdRoute: typeof BusquedaIdRoute
   PerfilCompletarRoute: typeof PerfilCompletarRoute
   SubastaIdRoute: typeof SubastaIdRoute
 }
@@ -129,6 +152,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PerfilCompletarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/busqueda/$id': {
+      id: '/busqueda/$id'
+      path: '/busqueda/$id'
+      fullPath: '/busqueda/$id'
+      preLoaderRoute: typeof BusquedaIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/publicar': {
       id: '/_authenticated/publicar'
       path: '/publicar'
@@ -154,6 +184,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  BusquedaIdRoute: BusquedaIdRoute,
   PerfilCompletarRoute: PerfilCompletarRoute,
   SubastaIdRoute: SubastaIdRoute,
 }
