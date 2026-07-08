@@ -18,6 +18,7 @@ import { Route as BusquedaIdRouteImport } from './routes/busqueda.$id'
 import { Route as AuthenticatedPublicarRouteImport } from './routes/_authenticated/publicar'
 import { Route as AuthenticatedMisSubastasRouteImport } from './routes/_authenticated/mis-subastas'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as ApiPublicCronCloseExpiredRouteImport } from './routes/api/public/cron/close-expired'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
@@ -64,6 +65,12 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicCronCloseExpiredRoute =
+  ApiPublicCronCloseExpiredRouteImport.update({
+    id: '/api/public/cron/close-expired',
+    path: '/api/public/cron/close-expired',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -74,6 +81,7 @@ export interface FileRoutesByFullPath {
   '/busqueda/$id': typeof BusquedaIdRoute
   '/perfil/completar': typeof PerfilCompletarRoute
   '/subasta/$id': typeof SubastaIdRoute
+  '/api/public/cron/close-expired': typeof ApiPublicCronCloseExpiredRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -84,6 +92,7 @@ export interface FileRoutesByTo {
   '/busqueda/$id': typeof BusquedaIdRoute
   '/perfil/completar': typeof PerfilCompletarRoute
   '/subasta/$id': typeof SubastaIdRoute
+  '/api/public/cron/close-expired': typeof ApiPublicCronCloseExpiredRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -96,6 +105,7 @@ export interface FileRoutesById {
   '/busqueda/$id': typeof BusquedaIdRoute
   '/perfil/completar': typeof PerfilCompletarRoute
   '/subasta/$id': typeof SubastaIdRoute
+  '/api/public/cron/close-expired': typeof ApiPublicCronCloseExpiredRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -108,6 +118,7 @@ export interface FileRouteTypes {
     | '/busqueda/$id'
     | '/perfil/completar'
     | '/subasta/$id'
+    | '/api/public/cron/close-expired'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -118,6 +129,7 @@ export interface FileRouteTypes {
     | '/busqueda/$id'
     | '/perfil/completar'
     | '/subasta/$id'
+    | '/api/public/cron/close-expired'
   id:
     | '__root__'
     | '/'
@@ -129,6 +141,7 @@ export interface FileRouteTypes {
     | '/busqueda/$id'
     | '/perfil/completar'
     | '/subasta/$id'
+    | '/api/public/cron/close-expired'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -138,6 +151,7 @@ export interface RootRouteChildren {
   BusquedaIdRoute: typeof BusquedaIdRoute
   PerfilCompletarRoute: typeof PerfilCompletarRoute
   SubastaIdRoute: typeof SubastaIdRoute
+  ApiPublicCronCloseExpiredRoute: typeof ApiPublicCronCloseExpiredRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -205,6 +219,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/cron/close-expired': {
+      id: '/api/public/cron/close-expired'
+      path: '/api/public/cron/close-expired'
+      fullPath: '/api/public/cron/close-expired'
+      preLoaderRoute: typeof ApiPublicCronCloseExpiredRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -230,6 +251,7 @@ const rootRouteChildren: RootRouteChildren = {
   BusquedaIdRoute: BusquedaIdRoute,
   PerfilCompletarRoute: PerfilCompletarRoute,
   SubastaIdRoute: SubastaIdRoute,
+  ApiPublicCronCloseExpiredRoute: ApiPublicCronCloseExpiredRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
