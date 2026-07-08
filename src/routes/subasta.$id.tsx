@@ -219,6 +219,8 @@ function errorMessage(code: string) {
     above_max: "Excede el precio máximo",
     not_lower: "Debe ser menor a la mejor oferta",
     auth_required: "Inicia sesión",
+    bad_increment: "El monto no respeta el incremento configurado",
+    must_be_integer: "Solo se aceptan números enteros",
   };
   for (const k of Object.keys(map)) if (code.includes(k)) return map[k];
   return code;
