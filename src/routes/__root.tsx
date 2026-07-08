@@ -90,6 +90,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "Subastas y solicitudes de cartas TCG en Bolivia." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "TCG.BO — Subastas de cartas" },
+      { name: "twitter:description", content: "Subastas y solicitudes de cartas TCG en Bolivia." },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/e3f988a3-f114-4f6a-9729-fd8c0b3263d1" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/e3f988a3-f114-4f6a-9729-fd8c0b3263d1" },
     ],
     links: [
       {
