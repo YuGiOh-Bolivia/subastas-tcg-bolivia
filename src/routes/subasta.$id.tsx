@@ -1,0 +1,202 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { Countdown } from "@/components/Countdown";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { bs } from "@/lib/format";
+import { toast } from "sonner";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
+
+export const Route = createFileRoute("/subasta/$id")({
+  component: SubastaDetail,
+});
+
+function SubastaDetail() {
+  const { id } = Route.useParams();
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const [amount, setAmount] = useState("");
+
+  const auction = useQuery({
+    queryKey: ["auction", id],
+    refetchInterval: 5000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("auctions").select("*").eq("id", id).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const isSeller = !!user && auction.data?.seller_id === user.id;
+  const canSeeBids = isSeller;
+
+  const bids = useQuery({
+    queryKey: ["bids", id],
+    enabled: canSeeBids,
+    refetchInterval: 5000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("bids").select("id, amount, created_at").eq("auction_id", id)
+        .order("created_at", { ascending: false }).limit(20);
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const tx = useQuery({
+    queryKey: ["tx-auction", id, user?.id],
+    enabled: !!user && auction.data?.status === "ended",
+    queryFn: async () => {
+      const { data, error } = await supabase.from("transactions").select("*").eq("auction_id", id).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const placeBid = useMutation({
+    mutationFn: async () => {
+      const val = parseFloat(amount);
+      if (isNaN(val)) throw new Error("Monto inválido");
+      const { data, error } = await supabase.rpc("place_bid", { _auction_id: id, _amount: val });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      toast.success("Puja registrada");
+      setAmount("");
+      qc.invalidateQueries({ queryKey: ["auction", id] });
+      qc.invalidateQueries({ queryKey: ["bids", id] });
+    },
+    onError: (e: any) => toast.error(errorMessage(e.message)),
+  });
+
+  const a = auction.data;
+  if (auction.isLoading) return <div className="p-8 text-sm text-muted-foreground">Cargando…</div>;
+  if (!a) return <div className="p-8 text-sm text-muted-foreground">Subasta no encontrada.</div>;
+
+  const ended = a.status !== "active" || new Date(a.ends_at).getTime() <= Date.now();
+
+  return (
+    <main className="max-w-4xl mx-auto px-4 py-6 grid md:grid-cols-2 gap-6">
+      <div className="border border-border rounded-md bg-card overflow-hidden">
+        {a.image_url
+          ? <img src={a.image_url} alt={a.card_name} className="w-full aspect-[3/4] object-cover" />
+          : <div className="w-full aspect-[3/4] flex items-center justify-center text-muted-foreground">Sin imagen</div>}
+      </div>
+      <div className="space-y-4">
+        <div>
+          <div className="flex gap-2 mb-1">
+            <Badge variant="outline">{a.city}</Badge>
+            {a.delivery_in_person && <Badge variant="outline">Persona</Badge>}
+            {a.delivery_shipping && <Badge variant="outline">Envío</Badge>}
+            {a.anti_sniper && <Badge variant="outline">Anti-sniper</Badge>}
+          </div>
+          <h1 className="text-xl font-semibold">{a.card_name}</h1>
+          {a.description && <p className="text-sm text-muted-foreground mt-1 whitespace-pre-wrap">{a.description}</p>}
+        </div>
+
+        <div className="grid grid-cols-2 border border-border rounded-md bg-card">
+          <div className="p-3 border-r border-border">
+            <div className="text-[10px] uppercase text-muted-foreground">Puja actual</div>
+            <div className="text-2xl font-semibold tabular text-primary">{bs(a.current_price)}</div>
+            <div className="text-xs text-muted-foreground">{a.bid_count} pujas</div>
+          </div>
+          <div className="p-3">
+            <div className="text-[10px] uppercase text-muted-foreground">{ended ? "Estado" : "Cierra en"}</div>
+            <div className="text-2xl font-semibold tabular">
+              {ended ? "Cerrada" : <Countdown endsAt={a.ends_at} onExpire={() => auction.refetch()} />}
+            </div>
+          </div>
+        </div>
+
+        {!ended && !isSeller && user && (
+          <form onSubmit={(e) => { e.preventDefault(); placeBid.mutate(); }} className="border border-border rounded-md bg-card p-3 space-y-2">
+            <div className="text-sm font-medium">Ingresar puja</div>
+            <div className="flex gap-2">
+              <Input type="number" step="0.01" min={Number(a.current_price) + 0.01} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={`> ${a.current_price}`} required />
+              <Button type="submit" disabled={placeBid.isPending}>Pujar</Button>
+            </div>
+          </form>
+        )}
+
+        {!ended && !user && (
+          <div className="border border-border rounded-md bg-card p-3 text-sm text-muted-foreground">
+            Inicia sesión para pujar.
+          </div>
+        )}
+
+        {ended && (
+          <div className="border border-border rounded-md bg-card p-3">
+            <div className="text-sm font-medium mb-2">Subasta cerrada</div>
+            {tx.data ? (
+              <WhatsAppButton
+                txId={tx.data.id}
+                cardName={a.card_name}
+                finalPrice={Number(a.current_price)}
+              />
+            ) : (
+              <ClosePrompt id={id} kind="auction" onClosed={() => { auction.refetch(); tx.refetch(); }} />
+            )}
+          </div>
+        )}
+
+        {canSeeBids && bids.data && (
+          <div className="border border-border rounded-md bg-card">
+            <div className="p-3 text-sm font-medium border-b border-border">Historial de pujas (privado)</div>
+            <ul className="divide-y divide-border text-sm">
+              {bids.data.length === 0 && <li className="p-3 text-muted-foreground">Sin pujas.</li>}
+              {bids.data.map((b) => (
+                <li key={b.id} className="p-2 flex justify-between tabular">
+                  <span className="text-primary">{bs(b.amount)}</span>
+                  <span className="text-muted-foreground text-xs">{new Date(b.created_at).toLocaleString()}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}
+
+function ClosePrompt({ id, kind, onClosed }: { id: string; kind: "auction" | "request"; onClosed: () => void }) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true);
+        await supabase.rpc("close_expired");
+        setBusy(false);
+        onClosed();
+      }}
+    >
+      Cerrar y ver ganador
+    </Button>
+  );
+}
+
+function errorMessage(code: string) {
+  const map: Record<string, string> = {
+    profile_incomplete: "Completa tu perfil primero",
+    banned: "Cuenta bloqueada",
+    auction_closed: "Subasta cerrada",
+    request_closed: "Solicitud cerrada",
+    self_bid: "No puedes pujar en tu propia subasta",
+    self_offer: "No puedes ofertar en tu propia búsqueda",
+    bid_too_low: "Puja debe ser mayor al actual",
+    above_max: "Excede el precio máximo",
+    not_lower: "Debe ser menor a la mejor oferta",
+    auth_required: "Inicia sesión",
+  };
+  for (const k of Object.keys(map)) if (code.includes(k)) return map[k];
+  return code;
+}
+
+export { errorMessage };
