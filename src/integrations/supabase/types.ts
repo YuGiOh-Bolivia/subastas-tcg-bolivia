@@ -14,16 +14,408 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      auctions: {
+        Row: {
+          anti_sniper: boolean
+          bid_count: number
+          card_name: string
+          city: Database["public"]["Enums"]["bo_city"]
+          created_at: string
+          current_bidder_id: string | null
+          current_price: number
+          delivery_in_person: boolean
+          delivery_shipping: boolean
+          description: string | null
+          ends_at: string
+          id: string
+          image_url: string | null
+          seller_id: string
+          starting_price: number
+          status: Database["public"]["Enums"]["auction_status"]
+        }
+        Insert: {
+          anti_sniper?: boolean
+          bid_count?: number
+          card_name: string
+          city: Database["public"]["Enums"]["bo_city"]
+          created_at?: string
+          current_bidder_id?: string | null
+          current_price: number
+          delivery_in_person?: boolean
+          delivery_shipping?: boolean
+          description?: string | null
+          ends_at: string
+          id?: string
+          image_url?: string | null
+          seller_id: string
+          starting_price: number
+          status?: Database["public"]["Enums"]["auction_status"]
+        }
+        Update: {
+          anti_sniper?: boolean
+          bid_count?: number
+          card_name?: string
+          city?: Database["public"]["Enums"]["bo_city"]
+          created_at?: string
+          current_bidder_id?: string | null
+          current_price?: number
+          delivery_in_person?: boolean
+          delivery_shipping?: boolean
+          description?: string | null
+          ends_at?: string
+          id?: string
+          image_url?: string | null
+          seller_id?: string
+          starting_price?: number
+          status?: Database["public"]["Enums"]["auction_status"]
+        }
+        Relationships: []
+      }
+      bids: {
+        Row: {
+          amount: number
+          auction_id: string
+          bidder_id: string
+          created_at: string
+          id: string
+        }
+        Insert: {
+          amount: number
+          auction_id: string
+          bidder_id: string
+          created_at?: string
+          id?: string
+        }
+        Update: {
+          amount?: number
+          auction_id?: string
+          bidder_id?: string
+          created_at?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bids_auction_id_fkey"
+            columns: ["auction_id"]
+            isOneToOne: false
+            referencedRelation: "auctions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          banned: boolean
+          city: Database["public"]["Enums"]["bo_city"] | null
+          created_at: string
+          id: string
+          rating_avg: number
+          rating_count: number
+          updated_at: string
+          username: string | null
+          whatsapp: string | null
+        }
+        Insert: {
+          banned?: boolean
+          city?: Database["public"]["Enums"]["bo_city"] | null
+          created_at?: string
+          id: string
+          rating_avg?: number
+          rating_count?: number
+          updated_at?: string
+          username?: string | null
+          whatsapp?: string | null
+        }
+        Update: {
+          banned?: boolean
+          city?: Database["public"]["Enums"]["bo_city"] | null
+          created_at?: string
+          id?: string
+          rating_avg?: number
+          rating_count?: number
+          updated_at?: string
+          username?: string | null
+          whatsapp?: string | null
+        }
+        Relationships: []
+      }
+      reports: {
+        Row: {
+          created_at: string
+          id: string
+          reason: string
+          reported_user_id: string | null
+          reporter_id: string
+          status: string
+          transaction_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          reason: string
+          reported_user_id?: string | null
+          reporter_id: string
+          status?: string
+          transaction_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          reason?: string
+          reported_user_id?: string | null
+          reporter_id?: string
+          status?: string
+          transaction_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reports_transaction_id_fkey"
+            columns: ["transaction_id"]
+            isOneToOne: false
+            referencedRelation: "transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      search_offers: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          offerer_id: string
+          request_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          offerer_id: string
+          request_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          offerer_id?: string
+          request_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "search_offers_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "search_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      search_requests: {
+        Row: {
+          anti_sniper: boolean
+          card_name: string
+          city: Database["public"]["Enums"]["bo_city"]
+          created_at: string
+          delivery_in_person: boolean
+          delivery_shipping: boolean
+          description: string | null
+          ends_at: string
+          id: string
+          image_url: string | null
+          lowest_offer: number | null
+          lowest_offer_user_id: string | null
+          max_price: number
+          offer_count: number
+          requester_id: string
+          status: Database["public"]["Enums"]["auction_status"]
+        }
+        Insert: {
+          anti_sniper?: boolean
+          card_name: string
+          city: Database["public"]["Enums"]["bo_city"]
+          created_at?: string
+          delivery_in_person?: boolean
+          delivery_shipping?: boolean
+          description?: string | null
+          ends_at: string
+          id?: string
+          image_url?: string | null
+          lowest_offer?: number | null
+          lowest_offer_user_id?: string | null
+          max_price: number
+          offer_count?: number
+          requester_id: string
+          status?: Database["public"]["Enums"]["auction_status"]
+        }
+        Update: {
+          anti_sniper?: boolean
+          card_name?: string
+          city?: Database["public"]["Enums"]["bo_city"]
+          created_at?: string
+          delivery_in_person?: boolean
+          delivery_shipping?: boolean
+          description?: string | null
+          ends_at?: string
+          id?: string
+          image_url?: string | null
+          lowest_offer?: number | null
+          lowest_offer_user_id?: string | null
+          max_price?: number
+          offer_count?: number
+          requester_id?: string
+          status?: Database["public"]["Enums"]["auction_status"]
+        }
+        Relationships: []
+      }
+      transactions: {
+        Row: {
+          auction_id: string | null
+          buyer_id: string
+          card_name: string
+          completed_at: string
+          final_price: number
+          id: string
+          request_id: string | null
+          seller_id: string
+        }
+        Insert: {
+          auction_id?: string | null
+          buyer_id: string
+          card_name: string
+          completed_at?: string
+          final_price: number
+          id?: string
+          request_id?: string | null
+          seller_id: string
+        }
+        Update: {
+          auction_id?: string | null
+          buyer_id?: string
+          card_name?: string
+          completed_at?: string
+          final_price?: number
+          id?: string
+          request_id?: string | null
+          seller_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transactions_auction_id_fkey"
+            columns: ["auction_id"]
+            isOneToOne: false
+            referencedRelation: "auctions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "search_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      close_expired: { Args: never; Returns: number }
+      get_contact_for_transaction: {
+        Args: { _tx_id: string }
+        Returns: {
+          counterpart_id: string
+          counterpart_username: string
+          counterpart_whatsapp: string
+          is_seller: boolean
+        }[]
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      place_bid: {
+        Args: { _amount: number; _auction_id: string }
+        Returns: {
+          anti_sniper: boolean
+          bid_count: number
+          card_name: string
+          city: Database["public"]["Enums"]["bo_city"]
+          created_at: string
+          current_bidder_id: string | null
+          current_price: number
+          delivery_in_person: boolean
+          delivery_shipping: boolean
+          description: string | null
+          ends_at: string
+          id: string
+          image_url: string | null
+          seller_id: string
+          starting_price: number
+          status: Database["public"]["Enums"]["auction_status"]
+        }
+        SetofOptions: {
+          from: "*"
+          to: "auctions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      place_offer: {
+        Args: { _amount: number; _request_id: string }
+        Returns: {
+          anti_sniper: boolean
+          card_name: string
+          city: Database["public"]["Enums"]["bo_city"]
+          created_at: string
+          delivery_in_person: boolean
+          delivery_shipping: boolean
+          description: string | null
+          ends_at: string
+          id: string
+          image_url: string | null
+          lowest_offer: number | null
+          lowest_offer_user_id: string | null
+          max_price: number
+          offer_count: number
+          requester_id: string
+          status: Database["public"]["Enums"]["auction_status"]
+        }
+        SetofOptions: {
+          from: "*"
+          to: "search_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
+      auction_status: "active" | "ended" | "cancelled"
+      bo_city: "La Paz" | "Cochabamba" | "Santa Cruz"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +542,10 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+      auction_status: ["active", "ended", "cancelled"],
+      bo_city: ["La Paz", "Cochabamba", "Santa Cruz"],
+    },
   },
 } as const
