@@ -58,9 +58,15 @@ function SubastaDetail() {
   });
 
   const placeBid = useMutation({
-    mutationFn: async () => {
-      const val = parseFloat(amount);
+    mutationFn: async (override?: number) => {
+      const val = override ?? parseFloat(amount);
       if (isNaN(val)) throw new Error("Monto inválido");
+      const inc = Number(auction.data?.bid_increment ?? 5);
+      const minNext = Number(auction.data?.current_price ?? 0) + inc;
+      if (val < minNext) throw new Error("bid_too_low");
+      if (Math.round((val - Number(auction.data?.current_price ?? 0)) * 100) % Math.round(inc * 100) !== 0) {
+        throw new Error("bad_increment");
+      }
       const { data, error } = await supabase.rpc("place_bid", { _auction_id: id, _amount: val });
       if (error) throw error;
       return data;
@@ -79,6 +85,8 @@ function SubastaDetail() {
   if (!a) return <div className="p-8 text-sm text-muted-foreground">Subasta no encontrada.</div>;
 
   const ended = a.status !== "active" || new Date(a.ends_at).getTime() <= Date.now();
+  const inc = Number((a as any).bid_increment ?? 5);
+  const minNext = Number(a.current_price) + inc;
 
   return (
     <main className="max-w-4xl mx-auto px-4 py-6 grid md:grid-cols-2 gap-6">
@@ -114,12 +122,29 @@ function SubastaDetail() {
         </div>
 
         {!ended && !isSeller && user && (
-          <form onSubmit={(e) => { e.preventDefault(); placeBid.mutate(); }} className="border border-border rounded-md bg-card p-3 space-y-2">
-            <div className="text-sm font-medium">Ingresar puja</div>
+          <form onSubmit={(e) => { e.preventDefault(); placeBid.mutate(undefined); }} className="border border-border rounded-md bg-card p-3 space-y-2">
+            <div className="text-sm font-medium">Ingresar puja <span className="text-muted-foreground font-normal">(mínimo {bs(minNext)}, incrementos de {inc} Bs)</span></div>
             <div className="flex gap-2">
-              <Input type="number" step="0.01" min={Number(a.current_price) + 0.01} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={`> ${a.current_price}`} required />
+              <Input
+                type="number"
+                step={inc}
+                min={minNext}
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                placeholder={`≥ ${minNext}`}
+                required
+              />
               <Button type="submit" disabled={placeBid.isPending}>Pujar</Button>
             </div>
+            <Button
+              type="button"
+              variant="secondary"
+              className="w-full"
+              disabled={placeBid.isPending}
+              onClick={() => placeBid.mutate(minNext)}
+            >
+              Pujar +{inc} Bs ({bs(minNext)})
+            </Button>
           </form>
         )}
 
