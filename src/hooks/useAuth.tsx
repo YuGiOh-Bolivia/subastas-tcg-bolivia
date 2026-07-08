@@ -75,7 +75,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         profile,
         isAdmin,
         loading,
-        refreshProfile: async () => user && loadProfile(user.id),
+        refreshProfile: async () => {
+          if (user) await loadProfile(user.id);
+        },
       }}
     >
       {children}
