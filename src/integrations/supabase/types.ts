@@ -18,6 +18,7 @@ export type Database = {
         Row: {
           anti_sniper: boolean
           bid_count: number
+          bid_increment: number
           card_name: string
           city: Database["public"]["Enums"]["bo_city"]
           created_at: string
@@ -36,6 +37,7 @@ export type Database = {
         Insert: {
           anti_sniper?: boolean
           bid_count?: number
+          bid_increment?: number
           card_name: string
           city: Database["public"]["Enums"]["bo_city"]
           created_at?: string
@@ -54,6 +56,7 @@ export type Database = {
         Update: {
           anti_sniper?: boolean
           bid_count?: number
+          bid_increment?: number
           card_name?: string
           city?: Database["public"]["Enums"]["bo_city"]
           created_at?: string
@@ -362,6 +365,7 @@ export type Database = {
         Returns: {
           anti_sniper: boolean
           bid_count: number
+          bid_increment: number
           card_name: string
           city: Database["public"]["Enums"]["bo_city"]
           created_at: string
