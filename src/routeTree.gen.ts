@@ -16,6 +16,7 @@ import { Route as SubastaIdRouteImport } from './routes/subasta.$id'
 import { Route as PerfilCompletarRouteImport } from './routes/perfil.completar'
 import { Route as BusquedaIdRouteImport } from './routes/busqueda.$id'
 import { Route as AuthenticatedPublicarRouteImport } from './routes/_authenticated/publicar'
+import { Route as AuthenticatedMisSubastasRouteImport } from './routes/_authenticated/mis-subastas'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
@@ -51,10 +52,17 @@ const AuthenticatedPublicarRoute = AuthenticatedPublicarRouteImport.update({
   path: '/publicar',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMisSubastasRoute =
+  AuthenticatedMisSubastasRouteImport.update({
+    id: '/mis-subastas',
+    path: '/mis-subastas',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/mis-subastas': typeof AuthenticatedMisSubastasRoute
   '/publicar': typeof AuthenticatedPublicarRoute
   '/busqueda/$id': typeof BusquedaIdRoute
   '/perfil/completar': typeof PerfilCompletarRoute
@@ -63,6 +71,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/mis-subastas': typeof AuthenticatedMisSubastasRoute
   '/publicar': typeof AuthenticatedPublicarRoute
   '/busqueda/$id': typeof BusquedaIdRoute
   '/perfil/completar': typeof PerfilCompletarRoute
@@ -73,6 +82,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_authenticated/mis-subastas': typeof AuthenticatedMisSubastasRoute
   '/_authenticated/publicar': typeof AuthenticatedPublicarRoute
   '/busqueda/$id': typeof BusquedaIdRoute
   '/perfil/completar': typeof PerfilCompletarRoute
@@ -83,6 +93,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/mis-subastas'
     | '/publicar'
     | '/busqueda/$id'
     | '/perfil/completar'
@@ -91,6 +102,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/mis-subastas'
     | '/publicar'
     | '/busqueda/$id'
     | '/perfil/completar'
@@ -100,6 +112,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/_authenticated/mis-subastas'
     | '/_authenticated/publicar'
     | '/busqueda/$id'
     | '/perfil/completar'
@@ -166,14 +179,23 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPublicarRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/mis-subastas': {
+      id: '/_authenticated/mis-subastas'
+      path: '/mis-subastas'
+      fullPath: '/mis-subastas'
+      preLoaderRoute: typeof AuthenticatedMisSubastasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedMisSubastasRoute: typeof AuthenticatedMisSubastasRoute
   AuthenticatedPublicarRoute: typeof AuthenticatedPublicarRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedMisSubastasRoute: AuthenticatedMisSubastasRoute,
   AuthenticatedPublicarRoute: AuthenticatedPublicarRoute,
 }
 
