@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { CardImageInput } from "@/components/CardImageInput";
 import { cities } from "@/lib/format";
 import { toast } from "sonner";
@@ -29,6 +30,7 @@ function Publicar() {
   const [price, setPrice] = useState("");
   const [hours, setHours] = useState("24");
   const [antiSniper, setAntiSniper] = useState(true);
+  const [bidIncrement, setBidIncrement] = useState<"5" | "2" | "1">("5");
   const [busy, setBusy] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
@@ -37,6 +39,7 @@ function Publicar() {
     if (!inPerson && !shipping) return toast.error("Elige al menos un método de entrega");
     const p = parseFloat(price);
     if (isNaN(p) || p <= 0) return toast.error("Precio inválido");
+    if (mode === "busqueda" && !Number.isInteger(p)) return toast.error("El precio máximo debe ser un número entero");
     const hh = parseInt(hours);
     if (isNaN(hh) || hh < 1) return toast.error("Duración inválida");
     const ends_at = new Date(Date.now() + hh * 3600 * 1000).toISOString();
@@ -57,6 +60,7 @@ function Publicar() {
           current_price: p,
           ends_at,
           anti_sniper: antiSniper,
+          bid_increment: parseInt(bidIncrement),
         })
         .select("id")
         .single();
@@ -119,13 +123,31 @@ function Publicar() {
         <div className="grid grid-cols-2 gap-3">
           <div>
             <Label>{mode === "subasta" ? "Precio inicial (Bs)" : "Precio máximo (Bs)"}</Label>
-            <Input type="number" step="0.01" min="0" value={price} onChange={(e) => setPrice(e.target.value)} required />
+            <Input
+              type="number"
+              step={mode === "busqueda" ? "1" : "0.01"}
+              min="1"
+              pattern={mode === "busqueda" ? "\\d+" : undefined}
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              required
+            />
           </div>
           <div>
             <Label>Duración (horas)</Label>
             <Input type="number" min="1" max="720" value={hours} onChange={(e) => setHours(e.target.value)} required />
           </div>
         </div>
+        {mode === "subasta" && (
+          <div className="space-y-1">
+            <Label>Incremento mínimo de puja</Label>
+            <RadioGroup value={bidIncrement} onValueChange={(v) => setBidIncrement(v as "5" | "2" | "1")} className="flex gap-4 text-sm">
+              <label className="flex items-center gap-2"><RadioGroupItem value="5" id="inc-5" /><span>Múltiplos de 5</span></label>
+              <label className="flex items-center gap-2"><RadioGroupItem value="2" id="inc-2" /><span>Múltiplos de 2</span></label>
+              <label className="flex items-center gap-2"><RadioGroupItem value="1" id="inc-1" /><span>Números enteros</span></label>
+            </RadioGroup>
+          </div>
+        )}
         <label className="flex items-start gap-2 text-sm">
           <Checkbox checked={antiSniper} onCheckedChange={(v) => setAntiSniper(!!v)} />
           <span>Anti-sniper: extender 10 minutos si hay actividad en los últimos 5 minutos.</span>

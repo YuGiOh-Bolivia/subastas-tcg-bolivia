@@ -57,6 +57,7 @@ function BusquedaDetail() {
     mutationFn: async () => {
       const val = parseFloat(amount);
       if (isNaN(val)) throw new Error("Monto inválido");
+      if (!Number.isInteger(val) || val <= 0) throw new Error("must_be_integer");
       const { data, error } = await supabase.rpc("place_offer", { _request_id: id, _amount: val });
       if (error) throw error;
       return data;
@@ -118,7 +119,17 @@ function BusquedaDetail() {
           <form onSubmit={(e) => { e.preventDefault(); placeOffer.mutate(); }} className="border border-border rounded-md bg-card p-3 space-y-2">
             <div className="text-sm font-medium">Ofrecer precio (menor gana)</div>
             <div className="flex gap-2">
-              <Input type="number" step="0.01" min="0" max={r.lowest_offer ? Number(r.lowest_offer) - 0.01 : Number(r.max_price)} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={r.lowest_offer ? `< ${r.lowest_offer}` : `≤ ${r.max_price}`} required />
+              <Input
+                type="number"
+                step="1"
+                min="1"
+                pattern="\d+"
+                max={r.lowest_offer ? Number(r.lowest_offer) - 1 : Number(r.max_price)}
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                placeholder={r.lowest_offer ? `< ${r.lowest_offer}` : `≤ ${r.max_price}`}
+                required
+              />
               <Button type="submit" disabled={placeOffer.isPending}>Ofertar</Button>
             </div>
             {myOffer.data && <div className="text-xs text-muted-foreground">Tu última oferta: <span className="tabular">{bs(myOffer.data.amount)}</span></div>}
