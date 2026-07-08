@@ -1,24 +1,216 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Countdown } from "@/components/Countdown";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { bs, cities, type City } from "@/lib/format";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  component: Dashboard,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+type Tab = "activas" | "busquedas";
+
+function Dashboard() {
+  const [tab, setTab] = useState<Tab>("activas");
+  const [city, setCity] = useState<City | "todas">("todas");
+
+  const auctions = useQuery({
+    queryKey: ["auctions", city],
+    enabled: tab === "activas",
+    queryFn: async () => {
+      let q = supabase
+        .from("auctions")
+        .select("id, card_name, image_url, city, current_price, ends_at, status, bid_count")
+        .eq("status", "active")
+        .order("ends_at", { ascending: true })
+        .limit(60);
+      if (city !== "todas") q = q.eq("city", city);
+      const { data, error } = await q;
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const requests = useQuery({
+    queryKey: ["requests", city],
+    enabled: tab === "busquedas",
+    queryFn: async () => {
+      let q = supabase
+        .from("search_requests")
+        .select("id, card_name, image_url, city, max_price, lowest_offer, ends_at, status, offer_count")
+        .eq("status", "active")
+        .order("ends_at", { ascending: true })
+        .limit(60);
+      if (city !== "todas") q = q.eq("city", city);
+      const { data, error } = await q;
+      if (error) throw error;
+      return data;
+    },
+  });
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <main className="max-w-7xl mx-auto px-4 py-4">
+      <div className="flex flex-wrap items-center gap-2 mb-4">
+        <div className="inline-flex rounded-md border border-border overflow-hidden">
+          <button
+            onClick={() => setTab("activas")}
+            className={`px-3 py-1.5 text-sm ${tab === "activas" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground"}`}
+          >
+            Subastas Activas
+          </button>
+          <button
+            onClick={() => setTab("busquedas")}
+            className={`px-3 py-1.5 text-sm ${tab === "busquedas" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground"}`}
+          >
+            Solicitudes de Búsqueda
+          </button>
+        </div>
+        <div className="inline-flex rounded-md border border-border overflow-hidden ml-auto">
+          <button
+            onClick={() => setCity("todas")}
+            className={`px-3 py-1.5 text-sm ${city === "todas" ? "bg-accent text-foreground" : "bg-card text-muted-foreground"}`}
+          >
+            Todas
+          </button>
+          {cities.map((c) => (
+            <button
+              key={c}
+              onClick={() => setCity(c)}
+              className={`px-3 py-1.5 text-sm border-l border-border ${city === c ? "bg-accent text-foreground" : "bg-card text-muted-foreground"}`}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+        <Link to="/publicar">
+          <Button size="sm">+ Publicar</Button>
+        </Link>
+      </div>
+
+      {tab === "activas" ? (
+        <Grid
+          loading={auctions.isLoading}
+          empty={auctions.data?.length === 0}
+          emptyText="No hay subastas activas."
+        >
+          {auctions.data?.map((a) => (
+            <Card
+              key={a.id}
+              to="/subasta/$id"
+              params={{ id: a.id }}
+              image={a.image_url}
+              name={a.card_name}
+              city={a.city}
+              priceLabel="Puja actual"
+              price={a.current_price}
+              count={a.bid_count}
+              countLabel="pujas"
+              endsAt={a.ends_at}
+            />
+          ))}
+        </Grid>
+      ) : (
+        <Grid
+          loading={requests.isLoading}
+          empty={requests.data?.length === 0}
+          emptyText="No hay solicitudes activas."
+        >
+          {requests.data?.map((r) => (
+            <Card
+              key={r.id}
+              to="/busqueda/$id"
+              params={{ id: r.id }}
+              image={r.image_url}
+              name={r.card_name}
+              city={r.city}
+              priceLabel={r.lowest_offer ? "Mejor oferta" : "Precio máx"}
+              price={r.lowest_offer ?? r.max_price}
+              count={r.offer_count}
+              countLabel="ofertas"
+              endsAt={r.ends_at}
+              inverse
+            />
+          ))}
+        </Grid>
+      )}
+    </main>
+  );
+}
+
+function Grid({
+  children,
+  loading,
+  empty,
+  emptyText,
+}: {
+  children: React.ReactNode;
+  loading: boolean;
+  empty?: boolean;
+  emptyText: string;
+}) {
+  if (loading) return <div className="text-sm text-muted-foreground py-12 text-center">Cargando…</div>;
+  if (empty) return <div className="text-sm text-muted-foreground py-12 text-center">{emptyText}</div>;
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+      {children}
     </div>
+  );
+}
+
+function Card({
+  to,
+  params,
+  image,
+  name,
+  city,
+  priceLabel,
+  price,
+  count,
+  countLabel,
+  endsAt,
+  inverse,
+}: {
+  to: "/subasta/$id" | "/busqueda/$id";
+  params: { id: string };
+  image: string | null;
+  name: string;
+  city: string;
+  priceLabel: string;
+  price: number | string;
+  count: number;
+  countLabel: string;
+  endsAt: string;
+  inverse?: boolean;
+}) {
+  return (
+    <Link
+      to={to}
+      params={params}
+      className="group border border-border rounded-md bg-card overflow-hidden hover:border-primary/60 transition"
+    >
+      <div className="aspect-[3/4] bg-muted flex items-center justify-center overflow-hidden">
+        {image ? (
+          <img src={image} alt={name} className="w-full h-full object-cover" loading="lazy" />
+        ) : (
+          <span className="text-muted-foreground text-xs">Sin imagen</span>
+        )}
+      </div>
+      <div className="p-2 space-y-1">
+        <div className="flex items-center justify-between gap-1">
+          <Badge variant="outline" className="text-[10px] px-1.5 py-0">{city}</Badge>
+          {inverse && <Badge className="bg-warning/20 text-[10px] px-1.5 py-0" style={{ background: "oklch(0.78 0.16 65 / 0.15)", color: "oklch(0.78 0.16 65)" }}>Inversa</Badge>}
+        </div>
+        <div className="text-sm font-medium truncate" title={name}>{name}</div>
+        <div className="text-[10px] uppercase text-muted-foreground tracking-wide">{priceLabel}</div>
+        <div className="text-base font-semibold tabular text-primary">{bs(price)}</div>
+        <div className="flex items-center justify-between text-xs">
+          <span className="text-muted-foreground">{count} {countLabel}</span>
+          <Countdown endsAt={endsAt} />
+        </div>
+      </div>
+    </Link>
   );
 }
