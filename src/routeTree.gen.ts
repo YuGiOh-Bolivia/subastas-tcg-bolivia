@@ -9,38 +9,167 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SubastaIdRouteImport } from './routes/subasta.$id'
+import { Route as PerfilCompletarRouteImport } from './routes/perfil.completar'
+import { Route as BusquedaIdRouteImport } from './routes/busqueda.$id'
+import { Route as AuthenticatedPublicarRouteImport } from './routes/_authenticated/publicar'
+import { Route as AuthenticatedMisSubastasRouteImport } from './routes/_authenticated/mis-subastas'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as ApiPublicCronCloseExpiredRouteImport } from './routes/api/public/cron/close-expired'
 
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SubastaIdRoute = SubastaIdRouteImport.update({
+  id: '/subasta/$id',
+  path: '/subasta/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PerfilCompletarRoute = PerfilCompletarRouteImport.update({
+  id: '/perfil/completar',
+  path: '/perfil/completar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BusquedaIdRoute = BusquedaIdRouteImport.update({
+  id: '/busqueda/$id',
+  path: '/busqueda/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedPublicarRoute = AuthenticatedPublicarRouteImport.update({
+  id: '/publicar',
+  path: '/publicar',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMisSubastasRoute =
+  AuthenticatedMisSubastasRouteImport.update({
+    id: '/mis-subastas',
+    path: '/mis-subastas',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApiPublicCronCloseExpiredRoute =
+  ApiPublicCronCloseExpiredRouteImport.update({
+    id: '/api/public/cron/close-expired',
+    path: '/api/public/cron/close-expired',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/admin': typeof AuthenticatedAdminRoute
+  '/mis-subastas': typeof AuthenticatedMisSubastasRoute
+  '/publicar': typeof AuthenticatedPublicarRoute
+  '/busqueda/$id': typeof BusquedaIdRoute
+  '/perfil/completar': typeof PerfilCompletarRoute
+  '/subasta/$id': typeof SubastaIdRoute
+  '/api/public/cron/close-expired': typeof ApiPublicCronCloseExpiredRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/admin': typeof AuthenticatedAdminRoute
+  '/mis-subastas': typeof AuthenticatedMisSubastasRoute
+  '/publicar': typeof AuthenticatedPublicarRoute
+  '/busqueda/$id': typeof BusquedaIdRoute
+  '/perfil/completar': typeof PerfilCompletarRoute
+  '/subasta/$id': typeof SubastaIdRoute
+  '/api/public/cron/close-expired': typeof ApiPublicCronCloseExpiredRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/mis-subastas': typeof AuthenticatedMisSubastasRoute
+  '/_authenticated/publicar': typeof AuthenticatedPublicarRoute
+  '/busqueda/$id': typeof BusquedaIdRoute
+  '/perfil/completar': typeof PerfilCompletarRoute
+  '/subasta/$id': typeof SubastaIdRoute
+  '/api/public/cron/close-expired': typeof ApiPublicCronCloseExpiredRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/admin'
+    | '/mis-subastas'
+    | '/publicar'
+    | '/busqueda/$id'
+    | '/perfil/completar'
+    | '/subasta/$id'
+    | '/api/public/cron/close-expired'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/admin'
+    | '/mis-subastas'
+    | '/publicar'
+    | '/busqueda/$id'
+    | '/perfil/completar'
+    | '/subasta/$id'
+    | '/api/public/cron/close-expired'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/admin'
+    | '/_authenticated/mis-subastas'
+    | '/_authenticated/publicar'
+    | '/busqueda/$id'
+    | '/perfil/completar'
+    | '/subasta/$id'
+    | '/api/public/cron/close-expired'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  BusquedaIdRoute: typeof BusquedaIdRoute
+  PerfilCompletarRoute: typeof PerfilCompletarRoute
+  SubastaIdRoute: typeof SubastaIdRoute
+  ApiPublicCronCloseExpiredRoute: typeof ApiPublicCronCloseExpiredRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,11 +177,81 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/subasta/$id': {
+      id: '/subasta/$id'
+      path: '/subasta/$id'
+      fullPath: '/subasta/$id'
+      preLoaderRoute: typeof SubastaIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/perfil/completar': {
+      id: '/perfil/completar'
+      path: '/perfil/completar'
+      fullPath: '/perfil/completar'
+      preLoaderRoute: typeof PerfilCompletarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/busqueda/$id': {
+      id: '/busqueda/$id'
+      path: '/busqueda/$id'
+      fullPath: '/busqueda/$id'
+      preLoaderRoute: typeof BusquedaIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/publicar': {
+      id: '/_authenticated/publicar'
+      path: '/publicar'
+      fullPath: '/publicar'
+      preLoaderRoute: typeof AuthenticatedPublicarRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/mis-subastas': {
+      id: '/_authenticated/mis-subastas'
+      path: '/mis-subastas'
+      fullPath: '/mis-subastas'
+      preLoaderRoute: typeof AuthenticatedMisSubastasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/public/cron/close-expired': {
+      id: '/api/public/cron/close-expired'
+      path: '/api/public/cron/close-expired'
+      fullPath: '/api/public/cron/close-expired'
+      preLoaderRoute: typeof ApiPublicCronCloseExpiredRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedMisSubastasRoute: typeof AuthenticatedMisSubastasRoute
+  AuthenticatedPublicarRoute: typeof AuthenticatedPublicarRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedMisSubastasRoute: AuthenticatedMisSubastasRoute,
+  AuthenticatedPublicarRoute: AuthenticatedPublicarRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  BusquedaIdRoute: BusquedaIdRoute,
+  PerfilCompletarRoute: PerfilCompletarRoute,
+  SubastaIdRoute: SubastaIdRoute,
+  ApiPublicCronCloseExpiredRoute: ApiPublicCronCloseExpiredRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
