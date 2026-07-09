@@ -39,7 +39,7 @@ function Publicar() {
     if (!inPerson && !shipping) return toast.error("Elige al menos un método de entrega");
     const p = parseFloat(price);
     if (isNaN(p) || p <= 0) return toast.error("Precio inválido");
-    if (mode === "busqueda" && !Number.isInteger(p)) return toast.error("El precio máximo debe ser un número entero");
+    if (!Number.isInteger(p)) return toast.error("El precio debe ser un número entero");
     const hh = parseInt(hours);
     if (isNaN(hh) || hh < 1) return toast.error("Duración inválida");
     const ends_at = new Date(Date.now() + hh * 3600 * 1000).toISOString();
@@ -125,9 +125,9 @@ function Publicar() {
             <Label>{mode === "subasta" ? "Precio inicial (Bs)" : "Precio máximo (Bs)"}</Label>
             <Input
               type="number"
-              step={mode === "busqueda" ? "1" : "0.01"}
+              step="1"
               min="1"
-              pattern={mode === "busqueda" ? "\\d+" : undefined}
+              pattern="\d+"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
               required
