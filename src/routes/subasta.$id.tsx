@@ -119,7 +119,11 @@ function SubastaDetail() {
           <div className="p-3">
             <div className="text-[10px] uppercase text-muted-foreground">{ended ? "Estado" : "Cierra en"}</div>
             <div className="text-2xl font-semibold tabular">
-              {ended ? "Cerrada" : <Countdown endsAt={a.ends_at} onExpire={() => auction.refetch()} />}
+              {ended ? "Cerrada" : <Countdown endsAt={a.ends_at} onExpire={async () => {
+                await supabase.rpc("close_auction_if_expired", { _id: id });
+                auction.refetch();
+                tx.refetch();
+              }} />}
             </div>
           </div>
         </div>
