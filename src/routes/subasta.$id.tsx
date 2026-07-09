@@ -10,7 +10,6 @@ import { Badge } from "@/components/ui/badge";
 import { bs } from "@/lib/format";
 import { toast } from "sonner";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
-import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/subasta/$id")({
   component: SubastaDetail,
