@@ -343,7 +343,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      close_auction_if_expired: { Args: { _id: string }; Returns: undefined }
       close_expired: { Args: never; Returns: number }
+      close_request_if_expired: { Args: { _id: string }; Returns: undefined }
       get_contact_for_transaction: {
         Args: { _tx_id: string }
         Returns: {

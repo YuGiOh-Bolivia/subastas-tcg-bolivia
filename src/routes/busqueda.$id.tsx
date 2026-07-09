@@ -18,7 +18,7 @@ export const Route = createFileRoute("/busqueda/$id")({
 
 function BusquedaDetail() {
   const { id } = Route.useParams();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const qc = useQueryClient();
   const [amount, setAmount] = useState("");
 
@@ -33,6 +33,9 @@ function BusquedaDetail() {
   });
 
   const isOwner = !!user && req.data?.requester_id === user.id;
+  const isWinner =
+    !!user && req.data?.status === "ended" && req.data?.lowest_offer_user_id === user.id;
+  const missingWhatsapp = !!user && !profile?.whatsapp;
 
   const myOffer = useQuery({
     queryKey: ["my-offer", id, user?.id],
@@ -111,11 +114,15 @@ function BusquedaDetail() {
         <div className="border border-border rounded-md bg-card p-3 flex justify-between">
           <span className="text-sm text-muted-foreground">{ended ? "Estado" : "Cierra en"}</span>
           <span className="text-lg font-semibold tabular">
-            {ended ? "Cerrada" : <Countdown endsAt={r.ends_at} onExpire={() => req.refetch()} />}
+            {ended ? "Cerrada" : <Countdown endsAt={r.ends_at} onExpire={async () => {
+              await supabase.rpc("close_request_if_expired", { _id: id });
+              req.refetch();
+              tx.refetch();
+            }} />}
           </span>
         </div>
 
-        {!ended && !isOwner && user && (
+        {!ended && !isOwner && user && !missingWhatsapp && (
           <form onSubmit={(e) => { e.preventDefault(); placeOffer.mutate(); }} className="border border-border rounded-md bg-card p-3 space-y-2">
             <div className="text-sm font-medium">Ofrecer precio (menor gana)</div>
             <div className="flex gap-2">
@@ -136,6 +143,12 @@ function BusquedaDetail() {
           </form>
         )}
 
+        {!ended && !isOwner && user && missingWhatsapp && (
+          <div className="border border-border rounded-md bg-card p-3 text-sm text-muted-foreground">
+            Debes completar tu WhatsApp en el perfil antes de ofertar.
+          </div>
+        )}
+
         {!ended && !user && (
           <div className="border border-border rounded-md bg-card p-3 text-sm text-muted-foreground">
             Inicia sesión para ofertar.
@@ -145,12 +158,17 @@ function BusquedaDetail() {
         {ended && (
           <div className="border border-border rounded-md bg-card p-3">
             <div className="text-sm font-medium mb-2">Búsqueda cerrada</div>
-            {tx.data ? (
-              <WhatsAppButton txId={tx.data.id} cardName={r.card_name} finalPrice={Number(r.lowest_offer ?? r.max_price)} />
+            {tx.data && (isOwner || isWinner) ? (
+              <WhatsAppButton
+                txId={tx.data.id}
+                cardName={r.card_name}
+                finalPrice={Number(r.lowest_offer ?? r.max_price)}
+                label={isOwner ? "Contactar al vendedor por WhatsApp" : "Contactar al comprador por WhatsApp"}
+              />
             ) : (
-              <Button variant="outline" size="sm" onClick={async () => { await supabase.rpc("close_expired"); req.refetch(); tx.refetch(); }}>
-                Cerrar y ver resultado
-              </Button>
+              <div className="text-xs text-muted-foreground">
+                {r.lowest_offer_user_id ? "Ganador definido." : "Sin ofertas."}
+              </div>
             )}
           </div>
         )}
