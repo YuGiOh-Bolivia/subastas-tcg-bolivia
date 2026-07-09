@@ -7,10 +7,12 @@ export function WhatsAppButton({
   txId,
   cardName,
   finalPrice,
+  label,
 }: {
   txId: string;
   cardName: string;
   finalPrice: number;
+  label: string;
 }) {
   const [busy, setBusy] = useState(false);
   const open = async () => {
@@ -26,7 +28,7 @@ export function WhatsAppButton({
   };
   return (
     <Button onClick={open} disabled={busy} className="w-full">
-      {busy ? "…" : "Abrir WhatsApp con la contraparte"}
+      {busy ? "…" : label}
     </Button>
   );
 }
