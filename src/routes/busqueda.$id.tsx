@@ -114,7 +114,11 @@ function BusquedaDetail() {
         <div className="border border-border rounded-md bg-card p-3 flex justify-between">
           <span className="text-sm text-muted-foreground">{ended ? "Estado" : "Cierra en"}</span>
           <span className="text-lg font-semibold tabular">
-            {ended ? "Cerrada" : <Countdown endsAt={r.ends_at} onExpire={() => req.refetch()} />}
+            {ended ? "Cerrada" : <Countdown endsAt={r.ends_at} onExpire={async () => {
+              await supabase.rpc("close_request_if_expired", { _id: id });
+              req.refetch();
+              tx.refetch();
+            }} />}
           </span>
         </div>
 
