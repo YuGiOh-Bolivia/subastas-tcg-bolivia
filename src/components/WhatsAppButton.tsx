@@ -23,7 +23,7 @@ export function WhatsAppButton({
     const row = Array.isArray(data) ? data[0] : data;
     if (!row?.counterpart_whatsapp) return toast.error("Contacto no disponible");
     const num = String(row.counterpart_whatsapp).replace(/\D/g, "");
-    const msg = encodeURIComponent(`Hola ${row.counterpart_username ?? ""}, sobre "${cardName}" (Bs ${finalPrice.toFixed(2)}) — TCG.BO`);
+    const msg = encodeURIComponent(`Hola ${row.counterpart_username ?? ""}, sobre "${cardName}" (Bs ${Math.round(finalPrice)}) — TCG.BO`);
     window.open(`https://wa.me/${num}?text=${msg}`, "_blank");
   };
   return (
