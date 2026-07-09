@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Countdown } from "@/components/Countdown";
@@ -33,8 +33,6 @@ function BusquedaDetail() {
   });
 
   const isOwner = !!user && req.data?.requester_id === user.id;
-  const isWinner =
-    !!user && req.data?.status === "ended" && req.data?.lowest_offer_user_id === user.id;
   const missingWhatsapp = !!user && !profile?.whatsapp;
 
   const myOffer = useQuery({
@@ -49,7 +47,7 @@ function BusquedaDetail() {
 
   const tx = useQuery({
     queryKey: ["tx-request", id, user?.id],
-    enabled: !!user && req.data?.status === "ended",
+    enabled: !!user && !!req.data && new Date(req.data.ends_at).getTime() <= Date.now(),
     queryFn: async () => {
       const { data } = await supabase.from("transactions").select("*").eq("request_id", id).maybeSingle();
       return data;
@@ -75,10 +73,23 @@ function BusquedaDetail() {
   });
 
   const r = req.data;
+  const endedTime = r ? new Date(r.ends_at).getTime() <= Date.now() : false;
+  const dbActive = r?.status === "active";
+  useEffect(() => {
+    if (endedTime && dbActive) {
+      supabase.rpc("close_request_if_expired", { _id: id }).then(() => {
+        req.refetch();
+        tx.refetch();
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [endedTime, dbActive, id]);
+
   if (req.isLoading) return <div className="p-8 text-sm text-muted-foreground">Cargando…</div>;
   if (!r) return <div className="p-8 text-sm text-muted-foreground">No encontrada.</div>;
 
-  const ended = r.status !== "active" || new Date(r.ends_at).getTime() <= Date.now();
+  const ended = endedTime;
+  const isWinner = !!user && ended && r.lowest_offer_user_id === user.id;
 
   return (
     <main className="max-w-4xl mx-auto px-4 py-6 grid md:grid-cols-2 gap-6">
