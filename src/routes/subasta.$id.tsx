@@ -83,25 +83,27 @@ function SubastaDetail() {
   });
 
   const a = auction.data;
-  if (auction.isLoading) return <div className="p-8 text-sm text-muted-foreground">Cargando…</div>;
-  if (!a) return <div className="p-8 text-sm text-muted-foreground">Subasta no encontrada.</div>;
-
-  const ended = new Date(a.ends_at).getTime() <= Date.now();
-  const isWinner = !!user && ended && a.current_bidder_id === user.id;
-  const inc = Number((a as any).bid_increment ?? 5);
-  const minNext = Math.floor(Number(a.current_price)) + inc;
 
   // If time has passed but DB still marks it active, close it now.
-  // eslint-disable-next-line react-hooks/rules-of-hooks
+  const endedTime = a ? new Date(a.ends_at).getTime() <= Date.now() : false;
+  const dbActive = a?.status === "active";
   useEffect(() => {
-    if (ended && a.status === "active") {
+    if (endedTime && dbActive) {
       supabase.rpc("close_auction_if_expired", { _id: id }).then(() => {
         auction.refetch();
         tx.refetch();
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ended, a.status, id]);
+  }, [endedTime, dbActive, id]);
+
+  if (auction.isLoading) return <div className="p-8 text-sm text-muted-foreground">Cargando…</div>;
+  if (!a) return <div className="p-8 text-sm text-muted-foreground">Subasta no encontrada.</div>;
+
+  const ended = endedTime;
+  const isWinner = !!user && ended && a.current_bidder_id === user.id;
+  const inc = Number((a as any).bid_increment ?? 5);
+  const minNext = Math.floor(Number(a.current_price)) + inc;
 
   return (
     <main className="max-w-4xl mx-auto px-4 py-6 grid md:grid-cols-2 gap-6">
