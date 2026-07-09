@@ -32,23 +32,26 @@ function MisSubastas() {
       <section>
         <h2 className="text-sm font-semibold uppercase text-muted-foreground mb-2">Mis subastas</h2>
         <div className="grid gap-2">
-          {d?.auctions.map((a) => (
+          {d?.auctions.map((a) => {
+            const closed = a.status !== "active" || new Date(a.ends_at).getTime() <= Date.now();
+            return (
             <Link key={a.id} to="/subasta/$id" params={{ id: a.id }} className="border border-border rounded-md bg-card p-3 flex items-center justify-between hover:border-primary/60">
               <div>
                 <div className="text-sm font-medium">{a.card_name}</div>
                 <div className="text-xs text-muted-foreground flex gap-2 mt-1">
-                  <Badge variant="outline">{a.status}</Badge>
+                  <Badge variant="outline">{closed ? "Cerrada" : "Activa"}</Badge>
                   <span>{a.bid_count} pujas</span>
                 </div>
               </div>
               <div className="text-right">
                 <div className="tabular text-primary">{bs(a.current_price)}</div>
                 <div className="text-xs tabular text-muted-foreground">
-                  {a.status === "active" ? <Countdown endsAt={a.ends_at} /> : new Date(a.ends_at).toLocaleDateString()}
+                  {closed ? new Date(a.ends_at).toLocaleDateString() : <Countdown endsAt={a.ends_at} />}
                 </div>
               </div>
             </Link>
-          ))}
+            );
+          })}
           {d && d.auctions.length === 0 && <div className="text-sm text-muted-foreground">Sin subastas.</div>}
         </div>
       </section>
@@ -56,23 +59,26 @@ function MisSubastas() {
       <section>
         <h2 className="text-sm font-semibold uppercase text-muted-foreground mb-2">Mis búsquedas</h2>
         <div className="grid gap-2">
-          {d?.requests.map((r) => (
+          {d?.requests.map((r) => {
+            const closed = r.status !== "active" || new Date(r.ends_at).getTime() <= Date.now();
+            return (
             <Link key={r.id} to="/busqueda/$id" params={{ id: r.id }} className="border border-border rounded-md bg-card p-3 flex items-center justify-between hover:border-primary/60">
               <div>
                 <div className="text-sm font-medium">{r.card_name}</div>
                 <div className="text-xs text-muted-foreground flex gap-2 mt-1">
-                  <Badge variant="outline">{r.status}</Badge>
+                  <Badge variant="outline">{closed ? "Cerrada" : "Activa"}</Badge>
                   <span>{r.offer_count} ofertas</span>
                 </div>
               </div>
               <div className="text-right">
                 <div className="tabular text-primary">{r.lowest_offer ? bs(r.lowest_offer) : bs(r.max_price)}</div>
                 <div className="text-xs tabular text-muted-foreground">
-                  {r.status === "active" ? <Countdown endsAt={r.ends_at} /> : new Date(r.ends_at).toLocaleDateString()}
+                  {closed ? new Date(r.ends_at).toLocaleDateString() : <Countdown endsAt={r.ends_at} />}
                 </div>
               </div>
             </Link>
-          ))}
+            );
+          })}
           {d && d.requests.length === 0 && <div className="text-sm text-muted-foreground">Sin búsquedas.</div>}
         </div>
       </section>
