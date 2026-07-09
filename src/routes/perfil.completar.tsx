@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth, profileComplete } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,15 +15,17 @@ export const Route = createFileRoute("/perfil/completar")({
 
 function PerfilCompletar() {
   const navigate = useNavigate();
-  const { user, profile, loading, refreshProfile } = useAuth();
+  const { user, profile, loading, profileLoading, refreshProfile } = useAuth();
   const [username, setUsername] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [city, setCity] = useState<string>("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!loading && !user) navigate({ to: "/auth" });
-  }, [user, loading, navigate]);
+    if (loading || profileLoading) return;
+    if (!user) navigate({ to: "/auth" });
+    else if (profileComplete(profile)) navigate({ to: "/" });
+  }, [user, profile, loading, profileLoading, navigate]);
 
   useEffect(() => {
     if (profile) {

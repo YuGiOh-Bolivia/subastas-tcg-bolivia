@@ -16,6 +16,7 @@ type AuthCtx = {
   profile: Profile | null;
   isAdmin: boolean;
   loading: boolean;
+  profileLoading: boolean;
   refreshProfile: () => Promise<void>;
 };
 
@@ -25,6 +26,7 @@ const Ctx = createContext<AuthCtx>({
   profile: null,
   isAdmin: false,
   loading: true,
+  profileLoading: true,
   refreshProfile: async () => {},
 });
 
@@ -34,14 +36,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [profileLoading, setProfileLoading] = useState(true);
 
   async function loadProfile(uid: string) {
-    const [{ data: p }, { data: roles }] = await Promise.all([
-      supabase.from("profiles").select("id, username, whatsapp, city, banned").eq("id", uid).maybeSingle(),
-      supabase.from("user_roles").select("role").eq("user_id", uid),
-    ]);
-    setProfile(p as Profile | null);
-    setIsAdmin(!!roles?.some((r) => r.role === "admin"));
+    setProfileLoading(true);
+    try {
+      const [{ data: p }, { data: roles }] = await Promise.all([
+        supabase.from("profiles").select("id, username, whatsapp, city, banned").eq("id", uid).maybeSingle(),
+        supabase.from("user_roles").select("role").eq("user_id", uid),
+      ]);
+      setProfile(p as Profile | null);
+      setIsAdmin(!!roles?.some((r) => r.role === "admin"));
+    } finally {
+      setProfileLoading(false);
+    }
   }
 
   useEffect(() => {
@@ -49,10 +57,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(s);
       setUser(s?.user ?? null);
       if (s?.user) {
+        setProfileLoading(true);
         setTimeout(() => loadProfile(s.user.id), 0);
       } else {
         setProfile(null);
         setIsAdmin(false);
+        setProfileLoading(false);
       }
     });
     supabase.auth.getSession().then(({ data }) => {
@@ -61,6 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (data.session?.user) {
         loadProfile(data.session.user.id).finally(() => setLoading(false));
       } else {
+        setProfileLoading(false);
         setLoading(false);
       }
     });
@@ -75,6 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         profile,
         isAdmin,
         loading,
+        profileLoading,
         refreshProfile: async () => {
           if (user) await loadProfile(user.id);
         },

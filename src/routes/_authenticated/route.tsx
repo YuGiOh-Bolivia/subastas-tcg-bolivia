@@ -8,14 +8,14 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 function AuthGate() {
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading, profileLoading } = useAuth();
   const navigate = useNavigate();
   useEffect(() => {
-    if (loading) return;
+    if (loading || profileLoading) return;
     if (!user) navigate({ to: "/auth" });
     else if (!profileComplete(profile)) navigate({ to: "/perfil/completar" });
-  }, [user, profile, loading, navigate]);
-  if (loading || !user || !profileComplete(profile)) {
+  }, [user, profile, loading, profileLoading, navigate]);
+  if (loading || profileLoading || !user || !profileComplete(profile)) {
     return <div className="p-8 text-sm text-muted-foreground">Cargando…</div>;
   }
   return <Outlet />;

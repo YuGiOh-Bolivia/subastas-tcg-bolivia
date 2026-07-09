@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Countdown } from "@/components/Countdown";
@@ -33,8 +33,6 @@ function SubastaDetail() {
 
   const isSeller = !!user && auction.data?.seller_id === user.id;
   const canSeeBids = isSeller;
-  const isWinner =
-    !!user && auction.data?.status === "ended" && auction.data?.current_bidder_id === user.id;
   const missingWhatsapp = !!user && !profile?.whatsapp;
 
   const bids = useQuery({
@@ -52,7 +50,7 @@ function SubastaDetail() {
 
   const tx = useQuery({
     queryKey: ["tx-auction", id, user?.id],
-    enabled: !!user && auction.data?.status === "ended",
+    enabled: !!user && !!auction.data && new Date(auction.data.ends_at).getTime() <= Date.now(),
     queryFn: async () => {
       const { data, error } = await supabase.from("transactions").select("*").eq("auction_id", id).maybeSingle();
       if (error) throw error;
@@ -64,10 +62,11 @@ function SubastaDetail() {
     mutationFn: async (override?: number) => {
       const val = override ?? parseFloat(amount);
       if (isNaN(val)) throw new Error("Monto inválido");
+      if (!Number.isInteger(val)) throw new Error("must_be_integer");
       const inc = Number(auction.data?.bid_increment ?? 5);
-      const minNext = Number(auction.data?.current_price ?? 0) + inc;
+      const minNext = Math.floor(Number(auction.data?.current_price ?? 0)) + inc;
       if (val < minNext) throw new Error("bid_too_low");
-      if (Math.round((val - Number(auction.data?.current_price ?? 0)) * 100) % Math.round(inc * 100) !== 0) {
+      if ((val - Math.floor(Number(auction.data?.current_price ?? 0))) % inc !== 0) {
         throw new Error("bad_increment");
       }
       const { data, error } = await supabase.rpc("place_bid", { _auction_id: id, _amount: val });
@@ -84,12 +83,27 @@ function SubastaDetail() {
   });
 
   const a = auction.data;
+
+  // If time has passed but DB still marks it active, close it now.
+  const endedTime = a ? new Date(a.ends_at).getTime() <= Date.now() : false;
+  const dbActive = a?.status === "active";
+  useEffect(() => {
+    if (endedTime && dbActive) {
+      supabase.rpc("close_auction_if_expired", { _id: id }).then(() => {
+        auction.refetch();
+        tx.refetch();
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [endedTime, dbActive, id]);
+
   if (auction.isLoading) return <div className="p-8 text-sm text-muted-foreground">Cargando…</div>;
   if (!a) return <div className="p-8 text-sm text-muted-foreground">Subasta no encontrada.</div>;
 
-  const ended = a.status !== "active" || new Date(a.ends_at).getTime() <= Date.now();
+  const ended = endedTime;
+  const isWinner = !!user && ended && a.current_bidder_id === user.id;
   const inc = Number((a as any).bid_increment ?? 5);
-  const minNext = Number(a.current_price) + inc;
+  const minNext = Math.floor(Number(a.current_price)) + inc;
 
   return (
     <main className="max-w-4xl mx-auto px-4 py-6 grid md:grid-cols-2 gap-6">
