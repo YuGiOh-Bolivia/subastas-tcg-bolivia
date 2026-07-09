@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { bs } from "@/lib/format";
 import { toast } from "sonner";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/subasta/$id")({
   component: SubastaDetail,
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/subasta/$id")({
 
 function SubastaDetail() {
   const { id } = Route.useParams();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const qc = useQueryClient();
   const [amount, setAmount] = useState("");
 
@@ -33,6 +34,9 @@ function SubastaDetail() {
 
   const isSeller = !!user && auction.data?.seller_id === user.id;
   const canSeeBids = isSeller;
+  const isWinner =
+    !!user && auction.data?.status === "ended" && auction.data?.current_bidder_id === user.id;
+  const missingWhatsapp = !!user && !profile?.whatsapp;
 
   const bids = useQuery({
     queryKey: ["bids", id],
@@ -121,7 +125,7 @@ function SubastaDetail() {
           </div>
         </div>
 
-        {!ended && !isSeller && user && (
+        {!ended && !isSeller && user && !missingWhatsapp && (
           <form onSubmit={(e) => { e.preventDefault(); placeBid.mutate(undefined); }} className="border border-border rounded-md bg-card p-3 space-y-2">
             <div className="text-sm font-medium">Ingresar puja <span className="text-muted-foreground font-normal">(mínimo {bs(minNext)}, incrementos de {inc} Bs)</span></div>
             <div className="flex gap-2">
@@ -148,6 +152,12 @@ function SubastaDetail() {
           </form>
         )}
 
+        {!ended && !isSeller && user && missingWhatsapp && (
+          <div className="border border-border rounded-md bg-card p-3 text-sm text-muted-foreground">
+            Debes completar tu WhatsApp en el perfil antes de pujar.
+          </div>
+        )}
+
         {!ended && !user && (
           <div className="border border-border rounded-md bg-card p-3 text-sm text-muted-foreground">
             Inicia sesión para pujar.
@@ -157,14 +167,17 @@ function SubastaDetail() {
         {ended && (
           <div className="border border-border rounded-md bg-card p-3">
             <div className="text-sm font-medium mb-2">Subasta cerrada</div>
-            {tx.data ? (
+            {tx.data && (isSeller || isWinner) ? (
               <WhatsAppButton
                 txId={tx.data.id}
                 cardName={a.card_name}
                 finalPrice={Number(a.current_price)}
+                label={isSeller ? "Contactar al ganador por WhatsApp" : "Contactar al subastador por WhatsApp"}
               />
             ) : (
-              <ClosePrompt id={id} kind="auction" onClosed={() => { auction.refetch(); tx.refetch(); }} />
+              <div className="text-xs text-muted-foreground">
+                {a.current_bidder_id ? "Ganador definido." : "Sin pujas."}
+              </div>
             )}
           </div>
         )}
@@ -185,25 +198,6 @@ function SubastaDetail() {
         )}
       </div>
     </main>
-  );
-}
-
-function ClosePrompt({ id, kind, onClosed }: { id: string; kind: "auction" | "request"; onClosed: () => void }) {
-  const [busy, setBusy] = useState(false);
-  return (
-    <Button
-      variant="outline"
-      size="sm"
-      disabled={busy}
-      onClick={async () => {
-        setBusy(true);
-        await supabase.rpc("close_expired");
-        setBusy(false);
-        onClosed();
-      }}
-    >
-      Cerrar y ver ganador
-    </Button>
   );
 }
 
