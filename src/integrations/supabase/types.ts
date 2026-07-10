@@ -111,6 +111,7 @@ export type Database = {
           banned: boolean
           city: Database["public"]["Enums"]["bo_city"] | null
           created_at: string
+          full_name: string | null
           id: string
           rating_avg: number
           rating_count: number
@@ -122,6 +123,7 @@ export type Database = {
           banned?: boolean
           city?: Database["public"]["Enums"]["bo_city"] | null
           created_at?: string
+          full_name?: string | null
           id: string
           rating_avg?: number
           rating_count?: number
@@ -133,6 +135,7 @@ export type Database = {
           banned?: boolean
           city?: Database["public"]["Enums"]["bo_city"] | null
           created_at?: string
+          full_name?: string | null
           id?: string
           rating_avg?: number
           rating_count?: number
@@ -317,6 +320,35 @@ export type Database = {
           },
         ]
       }
+      user_hidden_transactions: {
+        Row: {
+          created_at: string
+          id: string
+          transaction_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          transaction_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          transaction_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_hidden_transactions_transaction_id_fkey"
+            columns: ["transaction_id"]
+            isOneToOne: false
+            referencedRelation: "transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -419,7 +451,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "user"
+      app_role: "admin" | "user" | "supervisor"
       auction_status: "active" | "ended" | "cancelled"
       bo_city: "La Paz" | "Cochabamba" | "Santa Cruz"
     }
@@ -549,7 +581,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user"],
+      app_role: ["admin", "user", "supervisor"],
       auction_status: ["active", "ended", "cancelled"],
       bo_city: ["La Paz", "Cochabamba", "Santa Cruz"],
     },

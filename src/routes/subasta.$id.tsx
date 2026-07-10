@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Countdown } from "@/components/Countdown";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { bs } from "@/lib/format";
 import { toast } from "sonner";
@@ -104,6 +105,7 @@ function SubastaDetail() {
   const isWinner = !!user && ended && a.current_bidder_id === user.id;
   const inc = Number((a as any).bid_increment ?? 5);
   const minNext = Math.floor(Number(a.current_price)) + inc;
+  const canReport = !!user && !isSeller;
 
   return (
     <main className="max-w-4xl mx-auto px-4 py-6 grid md:grid-cols-2 gap-6">
@@ -213,8 +215,50 @@ function SubastaDetail() {
             </ul>
           </div>
         )}
+
+        {canReport && (
+          <ReportBox reportedUserId={a.seller_id} />
+        )}
       </div>
     </main>
+  );
+}
+
+function ReportBox({ reportedUserId }: { reportedUserId: string }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const { user } = useAuth();
+  const submit = async () => {
+    if (!user) return;
+    if (reason.trim().length < 10) return toast.error("Describe el motivo (mín. 10 caracteres)");
+    setBusy(true);
+    const { error } = await supabase.from("reports").insert({
+      reporter_id: user.id,
+      reported_user_id: reportedUserId,
+      reason: reason.trim(),
+    });
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    toast.success("Reporte enviado");
+    setReason("");
+    setOpen(false);
+  };
+  return (
+    <div className="border border-border rounded-md bg-card p-3">
+      {!open ? (
+        <Button variant="outline" size="sm" onClick={() => setOpen(true)}>Reportar subasta</Button>
+      ) : (
+        <div className="space-y-2">
+          <div className="text-sm font-medium">Reportar subasta</div>
+          <Textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Describe el motivo…" maxLength={500} />
+          <div className="flex gap-2">
+            <Button size="sm" onClick={submit} disabled={busy}>Enviar</Button>
+            <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>Cancelar</Button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 

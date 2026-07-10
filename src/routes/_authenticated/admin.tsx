@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { bs } from "@/lib/format";
 import { toast } from "sonner";
 
@@ -113,11 +114,19 @@ function UsersTab() {
   const q = useQuery({
     queryKey: ["admin-users", search],
     queryFn: async () => {
-      let query = supabase.from("profiles").select("id, username, whatsapp, city, banned, rating_avg, rating_count").order("created_at", { ascending: false }).limit(100);
+      let query = supabase.from("profiles").select("id, username, full_name, whatsapp, city, banned, rating_avg, rating_count").order("created_at", { ascending: false }).limit(100);
       if (search) query = query.ilike("username", `%${search}%`);
       const { data, error } = await query;
       if (error) throw error;
-      return data;
+      const ids = (data ?? []).map((u) => u.id);
+      const { data: roles } = ids.length
+        ? await supabase.from("user_roles").select("user_id, role").in("user_id", ids)
+        : { data: [] as { user_id: string; role: string }[] };
+      const byUser: Record<string, string[]> = {};
+      (roles ?? []).forEach((r) => {
+        byUser[r.user_id] = [...(byUser[r.user_id] ?? []), r.role];
+      });
+      return (data ?? []).map((u) => ({ ...u, roles: byUser[u.id] ?? [] }));
     },
   });
   const ban = useMutation({
@@ -131,19 +140,47 @@ function UsersTab() {
     },
     onError: (e: any) => toast.error(e.message),
   });
+  const setRole = useMutation({
+    mutationFn: async ({ id, role }: { id: string; role: "admin" | "supervisor" | "user" }) => {
+      // Remove admin/supervisor roles (keep 'user' baseline), then add new one if not 'user'
+      await supabase.from("user_roles").delete().eq("user_id", id).in("role", ["admin", "supervisor"] as any);
+      if (role !== "user") {
+        const { error } = await supabase.from("user_roles").insert({ user_id: id, role: role as any });
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      toast.success("Rol actualizado");
+      qc.invalidateQueries({ queryKey: ["admin-users"] });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
   return (
     <div className="space-y-3">
       <Input placeholder="Buscar por username…" value={search} onChange={(e) => setSearch(e.target.value)} />
       <div className="border border-border rounded-md bg-card divide-y divide-border">
         {q.data?.map((u) => (
-          <div key={u.id} className="p-3 flex justify-between items-center text-sm">
+          <div key={u.id} className="p-3 flex justify-between items-center gap-3 text-sm flex-wrap">
             <div>
               <div className="font-medium">{u.username ?? <span className="text-muted-foreground">sin username</span>} {u.banned && <Badge className="ml-1" variant="destructive">Baneado</Badge>}</div>
-              <div className="text-xs text-muted-foreground tabular">{u.city ?? "—"} · WA {u.whatsapp ?? "—"} · ★ {u.rating_avg} ({u.rating_count})</div>
+              <div className="text-xs text-muted-foreground tabular">{u.full_name ?? "—"} · {u.city ?? "—"} · WA {u.whatsapp ?? "—"} · ★ {u.rating_avg} ({u.rating_count})</div>
             </div>
-            <Button size="sm" variant={u.banned ? "outline" : "destructive"} onClick={() => ban.mutate({ id: u.id, banned: !u.banned })}>
-              {u.banned ? "Desbanear" : "Banear"}
-            </Button>
+            <div className="flex items-center gap-2">
+              <Select
+                value={u.roles.includes("admin") ? "admin" : u.roles.includes("supervisor") ? "supervisor" : "user"}
+                onValueChange={(v) => setRole.mutate({ id: u.id, role: v as any })}
+              >
+                <SelectTrigger className="h-8 w-[140px]"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="user">Usuario</SelectItem>
+                  <SelectItem value="supervisor">Supervisor</SelectItem>
+                  <SelectItem value="admin">Admin</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button size="sm" variant={u.banned ? "outline" : "destructive"} onClick={() => ban.mutate({ id: u.id, banned: !u.banned })}>
+                {u.banned ? "Desbanear" : "Banear"}
+              </Button>
+            </div>
           </div>
         ))}
         {q.data?.length === 0 && <div className="p-4 text-sm text-muted-foreground">Sin usuarios.</div>}

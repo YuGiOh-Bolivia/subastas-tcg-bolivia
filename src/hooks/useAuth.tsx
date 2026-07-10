@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 type Profile = {
   id: string;
   username: string | null;
+  full_name: string | null;
   whatsapp: string | null;
   city: "La Paz" | "Cochabamba" | "Santa Cruz" | null;
   banned: boolean;
@@ -42,7 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setProfileLoading(true);
     try {
       const [{ data: p }, { data: roles }] = await Promise.all([
-        supabase.from("profiles").select("id, username, whatsapp, city, banned").eq("id", uid).maybeSingle(),
+        supabase.from("profiles").select("id, username, full_name, whatsapp, city, banned").eq("id", uid).maybeSingle(),
         supabase.from("user_roles").select("role").eq("user_id", uid),
       ]);
       setProfile(p as Profile | null);
