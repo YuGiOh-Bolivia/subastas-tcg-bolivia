@@ -17,6 +17,7 @@ function PerfilCompletar() {
   const navigate = useNavigate();
   const { user, profile, loading, profileLoading, refreshProfile } = useAuth();
   const [username, setUsername] = useState("");
+  const [fullName, setFullName] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [city, setCity] = useState<string>("");
   const [busy, setBusy] = useState(false);
@@ -30,6 +31,7 @@ function PerfilCompletar() {
   useEffect(() => {
     if (profile) {
       setUsername(profile.username ?? "");
+      setFullName(profile.full_name ?? "");
       setWhatsapp(profile.whatsapp ?? "");
       setCity(profile.city ?? "");
     }
@@ -45,7 +47,7 @@ function PerfilCompletar() {
     setBusy(true);
     const { error } = await supabase
       .from("profiles")
-      .update({ username: username.trim(), whatsapp: wa, city: city as any })
+      .update({ username: username.trim(), full_name: fullName.trim() || null, whatsapp: wa, city: city as any })
       .eq("id", user.id);
     setBusy(false);
     if (error) return toast.error(error.message);
@@ -64,6 +66,10 @@ function PerfilCompletar() {
         <div>
           <Label htmlFor="u">Username público</Label>
           <Input id="u" value={username} onChange={(e) => setUsername(e.target.value)} maxLength={40} required />
+        </div>
+        <div>
+          <Label htmlFor="fn">Nombre completo <span className="text-xs text-muted-foreground">(privado)</span></Label>
+          <Input id="fn" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={80} placeholder="Solo visible para administradores" />
         </div>
         <div>
           <Label htmlFor="w">WhatsApp (solo dígitos, con código país)</Label>
