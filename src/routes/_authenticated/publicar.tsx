@@ -101,8 +101,17 @@ function Publicar() {
         </button>
       </div>
       <form onSubmit={submit} className="space-y-3 border border-border rounded-md bg-card p-4">
-        <div><Label>Nombre de la carta</Label><Input value={cardName} onChange={(e) => setCardName(e.target.value)} required maxLength={120} /></div>
-        <div><Label>Descripción</Label><Textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} rows={3} /></div>
+        <div><Label>Nombre de la subasta</Label><Input value={cardName} onChange={(e) => setCardName(e.target.value)} required maxLength={120} /></div>
+        <div>
+          <Label>Descripción</Label>
+          <Textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            maxLength={500}
+            rows={3}
+            placeholder="Ej: Condición de la carta, expansión, rareza o detalle del accesorio"
+          />
+        </div>
         <div><Label>Imagen</Label><CardImageInput value={image} onChange={setImage} /></div>
         <div>
           <Label>Ciudad</Label>
