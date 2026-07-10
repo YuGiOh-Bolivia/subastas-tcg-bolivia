@@ -1,10 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Countdown } from "@/components/Countdown";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { bs } from "@/lib/format";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/mis-subastas")({
   component: MisSubastas,
@@ -12,18 +15,39 @@ export const Route = createFileRoute("/_authenticated/mis-subastas")({
 
 function MisSubastas() {
   const { user } = useAuth();
+  const qc = useQueryClient();
 
   const mine = useQuery({
     queryKey: ["mine", user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const [a, r, tx] = await Promise.all([
+      const [a, r, tx, hidden] = await Promise.all([
         supabase.from("auctions").select("*").eq("seller_id", user!.id).order("created_at", { ascending: false }),
         supabase.from("search_requests").select("*").eq("requester_id", user!.id).order("created_at", { ascending: false }),
         supabase.from("transactions").select("*").or(`seller_id.eq.${user!.id},buyer_id.eq.${user!.id}`).order("completed_at", { ascending: false }),
+        supabase.from("user_hidden_transactions").select("transaction_id").eq("user_id", user!.id),
       ]);
-      return { auctions: a.data ?? [], requests: r.data ?? [], transactions: tx.data ?? [] };
+      const hiddenIds = new Set((hidden.data ?? []).map((h: any) => h.transaction_id));
+      return {
+        auctions: a.data ?? [],
+        requests: r.data ?? [],
+        transactions: (tx.data ?? []).filter((t: any) => !hiddenIds.has(t.id)),
+      };
     },
+  });
+
+  const hideTx = useMutation({
+    mutationFn: async (txId: string) => {
+      const { error } = await supabase
+        .from("user_hidden_transactions")
+        .insert({ user_id: user!.id, transaction_id: txId });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Transacción oculta");
+      qc.invalidateQueries({ queryKey: ["mine", user?.id] });
+    },
+    onError: (e: any) => toast.error(e.message),
   });
 
   const d = mine.data;
@@ -87,14 +111,31 @@ function MisSubastas() {
         <h2 className="text-sm font-semibold uppercase text-muted-foreground mb-2">Transacciones</h2>
         <div className="border border-border rounded-md bg-card divide-y divide-border">
           {d?.transactions.map((t) => (
-            <div key={t.id} className="p-3 flex justify-between text-sm">
-              <div>
-                <div className="font-medium">{t.card_name}</div>
+            <div key={t.id} className="p-3 flex justify-between items-center text-sm gap-3">
+              <div className="flex-1 min-w-0">
+                <div className="font-medium truncate">{t.card_name}</div>
                 <div className="text-xs text-muted-foreground">
                   {t.seller_id === user?.id ? "Vendiste" : "Compraste"} · {new Date(t.completed_at).toLocaleString()}
                 </div>
               </div>
               <div className="tabular text-primary">{bs(t.final_price)}</div>
+              <div className="w-40">
+                <WhatsAppButton
+                  txId={t.id}
+                  cardName={t.card_name}
+                  finalPrice={Number(t.final_price)}
+                  label="WhatsApp"
+                />
+              </div>
+              <Button
+                size="icon"
+                variant="ghost"
+                aria-label="Ocultar"
+                onClick={() => hideTx.mutate(t.id)}
+                disabled={hideTx.isPending}
+              >
+                ✕
+              </Button>
             </div>
           ))}
           {d && d.transactions.length === 0 && <div className="p-3 text-sm text-muted-foreground">Sin transacciones.</div>}
