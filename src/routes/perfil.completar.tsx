@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { cities } from "@/lib/format";
+import { cities, normalizeWhatsapp } from "@/lib/format";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/perfil/completar")({
@@ -40,9 +40,9 @@ function PerfilCompletar() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
-    const wa = whatsapp.replace(/\D/g, "");
-    if (wa.length < 7) return toast.error("WhatsApp inválido");
-    if (!username.trim()) return toast.error("Username requerido");
+    if (!username.trim()) return toast.error("Nombre requerido");
+    const wa = normalizeWhatsapp(whatsapp);
+    if (wa.length < 10) return toast.error("WhatsApp inválido");
     if (!cities.includes(city as any)) return toast.error("Ciudad requerida");
     setBusy(true);
     const { error } = await supabase
@@ -72,8 +72,18 @@ function PerfilCompletar() {
           <Input id="fn" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={80} placeholder="Solo visible para administradores" />
         </div>
         <div>
-          <Label htmlFor="w">WhatsApp (solo dígitos, con código país)</Label>
-          <Input id="w" value={whatsapp} placeholder="59170000000" onChange={(e) => setWhatsapp(e.target.value)} maxLength={20} required />
+          <Label htmlFor="w">WhatsApp</Label>
+          <Input
+            id="w"
+            value={whatsapp}
+            placeholder="70000000"
+            onChange={(e) => setWhatsapp(e.target.value)}
+            maxLength={20}
+            required
+          />
+          <p className="text-[11px] text-muted-foreground mt-1">
+            Se guardará con prefijo 591 (Bolivia) automáticamente.
+          </p>
         </div>
         <div>
           <Label>Ciudad</Label>
