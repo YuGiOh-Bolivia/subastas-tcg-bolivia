@@ -41,6 +41,12 @@ function PerfilCompletar() {
     e.preventDefault();
     if (!user) return;
     if (!username.trim()) return toast.error("Nombre requerido");
+    if (fullName.trim()) {
+      const nameRe = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s'\-]+$/;
+      if (!nameRe.test(fullName.trim())) {
+        return toast.error("Por favor, ingresa un nombre real válido");
+      }
+    }
     const wa = normalizeWhatsapp(whatsapp);
     if (wa.length < 10) return toast.error("WhatsApp inválido");
     if (!cities.includes(city as any)) return toast.error("Ciudad requerida");
