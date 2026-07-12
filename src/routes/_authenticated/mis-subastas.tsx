@@ -111,15 +111,28 @@ function MisSubastas() {
         <h2 className="text-sm font-semibold uppercase text-muted-foreground mb-2">Transacciones</h2>
         <div className="border border-border rounded-md bg-card divide-y divide-border">
           {d?.transactions.map((t) => (
-            <div key={t.id} className="p-3 flex justify-between items-center text-sm gap-3">
-              <div className="flex-1 min-w-0">
-                <div className="font-medium truncate">{t.card_name}</div>
-                <div className="text-xs text-muted-foreground">
-                  {t.seller_id === user?.id ? "Vendiste" : "Compraste"} · {new Date(t.completed_at).toLocaleString()}
+            <div key={t.id} className="p-3 text-sm flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+              <div className="flex items-start justify-between gap-2 sm:flex-1 sm:min-w-0">
+                <div className="min-w-0">
+                  <div className="font-medium truncate">{t.card_name}</div>
+                  <div className="text-xs text-muted-foreground">
+                    {t.seller_id === user?.id ? "Vendiste" : "Compraste"} · {new Date(t.completed_at).toLocaleString()}
+                  </div>
+                  <div className="tabular text-primary mt-1 sm:hidden">{bs(t.final_price)}</div>
                 </div>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  aria-label="Ocultar"
+                  onClick={() => hideTx.mutate(t.id)}
+                  disabled={hideTx.isPending}
+                  className="shrink-0"
+                >
+                  ✕
+                </Button>
               </div>
-              <div className="tabular text-primary">{bs(t.final_price)}</div>
-              <div className="w-40">
+              <div className="hidden sm:block tabular text-primary">{bs(t.final_price)}</div>
+              <div className="w-full sm:w-40">
                 <WhatsAppButton
                   txId={t.id}
                   cardName={t.card_name}
@@ -127,15 +140,6 @@ function MisSubastas() {
                   label="WhatsApp"
                 />
               </div>
-              <Button
-                size="icon"
-                variant="ghost"
-                aria-label="Ocultar"
-                onClick={() => hideTx.mutate(t.id)}
-                disabled={hideTx.isPending}
-              >
-                ✕
-              </Button>
             </div>
           ))}
           {d && d.transactions.length === 0 && <div className="p-3 text-sm text-muted-foreground">Sin transacciones.</div>}
