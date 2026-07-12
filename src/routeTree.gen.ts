@@ -15,6 +15,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SubastaIdRouteImport } from './routes/subasta.$id'
 import { Route as PerfilCompletarRouteImport } from './routes/perfil.completar'
 import { Route as BusquedaIdRouteImport } from './routes/busqueda.$id'
+import { Route as AuthenticatedReportesRouteImport } from './routes/_authenticated/reportes'
 import { Route as AuthenticatedPublicarRouteImport } from './routes/_authenticated/publicar'
 import { Route as AuthenticatedMisSubastasRouteImport } from './routes/_authenticated/mis-subastas'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
@@ -49,6 +50,11 @@ const BusquedaIdRoute = BusquedaIdRouteImport.update({
   path: '/busqueda/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedReportesRoute = AuthenticatedReportesRouteImport.update({
+  id: '/reportes',
+  path: '/reportes',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPublicarRoute = AuthenticatedPublicarRouteImport.update({
   id: '/publicar',
   path: '/publicar',
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/mis-subastas': typeof AuthenticatedMisSubastasRoute
   '/publicar': typeof AuthenticatedPublicarRoute
+  '/reportes': typeof AuthenticatedReportesRoute
   '/busqueda/$id': typeof BusquedaIdRoute
   '/perfil/completar': typeof PerfilCompletarRoute
   '/subasta/$id': typeof SubastaIdRoute
@@ -89,6 +96,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminRoute
   '/mis-subastas': typeof AuthenticatedMisSubastasRoute
   '/publicar': typeof AuthenticatedPublicarRoute
+  '/reportes': typeof AuthenticatedReportesRoute
   '/busqueda/$id': typeof BusquedaIdRoute
   '/perfil/completar': typeof PerfilCompletarRoute
   '/subasta/$id': typeof SubastaIdRoute
@@ -102,6 +110,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/mis-subastas': typeof AuthenticatedMisSubastasRoute
   '/_authenticated/publicar': typeof AuthenticatedPublicarRoute
+  '/_authenticated/reportes': typeof AuthenticatedReportesRoute
   '/busqueda/$id': typeof BusquedaIdRoute
   '/perfil/completar': typeof PerfilCompletarRoute
   '/subasta/$id': typeof SubastaIdRoute
@@ -115,6 +124,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/mis-subastas'
     | '/publicar'
+    | '/reportes'
     | '/busqueda/$id'
     | '/perfil/completar'
     | '/subasta/$id'
@@ -126,6 +136,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/mis-subastas'
     | '/publicar'
+    | '/reportes'
     | '/busqueda/$id'
     | '/perfil/completar'
     | '/subasta/$id'
@@ -138,6 +149,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/mis-subastas'
     | '/_authenticated/publicar'
+    | '/_authenticated/reportes'
     | '/busqueda/$id'
     | '/perfil/completar'
     | '/subasta/$id'
@@ -198,6 +210,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BusquedaIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/reportes': {
+      id: '/_authenticated/reportes'
+      path: '/reportes'
+      fullPath: '/reportes'
+      preLoaderRoute: typeof AuthenticatedReportesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/publicar': {
       id: '/_authenticated/publicar'
       path: '/publicar'
@@ -233,12 +252,14 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedMisSubastasRoute: typeof AuthenticatedMisSubastasRoute
   AuthenticatedPublicarRoute: typeof AuthenticatedPublicarRoute
+  AuthenticatedReportesRoute: typeof AuthenticatedReportesRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedMisSubastasRoute: AuthenticatedMisSubastasRoute,
   AuthenticatedPublicarRoute: AuthenticatedPublicarRoute,
+  AuthenticatedReportesRoute: AuthenticatedReportesRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
