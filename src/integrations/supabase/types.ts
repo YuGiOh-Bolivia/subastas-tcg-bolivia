@@ -453,7 +453,18 @@ export type Database = {
     Enums: {
       app_role: "admin" | "user" | "supervisor"
       auction_status: "active" | "ended" | "cancelled"
-      bo_city: "La Paz" | "Cochabamba" | "Santa Cruz"
+      bo_city:
+        | "La Paz"
+        | "Cochabamba"
+        | "Santa Cruz"
+        | "Tarija"
+        | "Oruro"
+        | "Sucre"
+        | "Beni"
+        | "Pando"
+        | "Potosí"
+        | "El Alto"
+        | "Quillacollo"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -583,7 +594,19 @@ export const Constants = {
     Enums: {
       app_role: ["admin", "user", "supervisor"],
       auction_status: ["active", "ended", "cancelled"],
-      bo_city: ["La Paz", "Cochabamba", "Santa Cruz"],
+      bo_city: [
+        "La Paz",
+        "Cochabamba",
+        "Santa Cruz",
+        "Tarija",
+        "Oruro",
+        "Sucre",
+        "Beni",
+        "Pando",
+        "Potosí",
+        "El Alto",
+        "Quillacollo",
+      ],
     },
   },
 } as const
