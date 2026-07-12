@@ -5,6 +5,7 @@ import { useAuth, profileComplete } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/auth")({
@@ -18,6 +19,7 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [terms, setTerms] = useState(false);
 
   useEffect(() => {
     if (loading || !user) return;
@@ -27,6 +29,9 @@ function AuthPage() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (mode === "signup" && !terms) {
+      return toast.error("Debes aceptar los términos para registrarte.");
+    }
     setBusy(true);
     try {
       if (mode === "signup") {
@@ -74,6 +79,20 @@ function AuthPage() {
             <Label htmlFor="pw">Contraseña</Label>
             <Input id="pw" type="password" value={password} required minLength={8} onChange={(e) => setPassword(e.target.value)} />
           </div>
+          {mode === "signup" && (
+            <label className="flex items-start gap-2 text-xs text-muted-foreground">
+              <Checkbox
+                checked={terms}
+                onCheckedChange={(v) => setTerms(!!v)}
+                className="mt-0.5"
+              />
+              <span>
+                Al registrarme confirmo que todos mis datos son reales y que de
+                enviar algo sospechoso puedo ser baneado y no poder volver a
+                registrarme.
+              </span>
+            </label>
+          )}
           <Button type="submit" disabled={busy} className="w-full">
             {busy ? "…" : mode === "login" ? "Ingresar" : "Crear cuenta"}
           </Button>
