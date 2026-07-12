@@ -28,7 +28,14 @@ function Publicar() {
   const [inPerson, setInPerson] = useState(true);
   const [shipping, setShipping] = useState(false);
   const [price, setPrice] = useState("");
-  const [hours, setHours] = useState("24");
+  const defaultEnd = () => {
+    const d = new Date(Date.now() + 24 * 3600 * 1000);
+    d.setSeconds(0, 0);
+    // formato requerido por input datetime-local: YYYY-MM-DDTHH:mm en hora local
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+  const [endsAtLocal, setEndsAtLocal] = useState<string>(defaultEnd());
   const [antiSniper, setAntiSniper] = useState(true);
   const [bidIncrement, setBidIncrement] = useState<"5" | "2" | "1">("5");
   const [busy, setBusy] = useState(false);
@@ -40,9 +47,13 @@ function Publicar() {
     const p = parseFloat(price);
     if (isNaN(p) || p <= 0) return toast.error("Precio inválido");
     if (!Number.isInteger(p)) return toast.error("El precio debe ser un número entero");
-    const hh = parseInt(hours);
-    if (isNaN(hh) || hh < 1) return toast.error("Duración inválida");
-    const ends_at = new Date(Date.now() + hh * 3600 * 1000).toISOString();
+    if (!endsAtLocal) return toast.error("Elige fecha y hora de cierre");
+    const endDate = new Date(endsAtLocal);
+    if (isNaN(endDate.getTime())) return toast.error("Fecha de cierre inválida");
+    const diffMs = endDate.getTime() - Date.now();
+    if (diffMs < 15 * 60 * 1000) return toast.error("El cierre debe ser al menos 15 minutos en el futuro");
+    if (diffMs > 60 * 24 * 3600 * 1000) return toast.error("La duración máxima es 60 días");
+    const ends_at = endDate.toISOString();
 
     setBusy(true);
     if (mode === "subasta") {
@@ -143,8 +154,13 @@ function Publicar() {
             />
           </div>
           <div>
-            <Label>Duración (horas)</Label>
-            <Input type="number" min="1" max="720" value={hours} onChange={(e) => setHours(e.target.value)} required />
+            <Label>Cierre (fecha y hora)</Label>
+            <Input
+              type="datetime-local"
+              value={endsAtLocal}
+              onChange={(e) => setEndsAtLocal(e.target.value)}
+              required
+            />
           </div>
         </div>
         {mode === "subasta" && (
