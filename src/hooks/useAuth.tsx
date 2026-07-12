@@ -7,7 +7,7 @@ type Profile = {
   username: string | null;
   full_name: string | null;
   whatsapp: string | null;
-  city: "La Paz" | "Cochabamba" | "Santa Cruz" | null;
+  city: string | null;
   banned: boolean;
 };
 

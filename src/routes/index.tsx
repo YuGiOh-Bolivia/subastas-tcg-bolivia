@@ -5,7 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Countdown } from "@/components/Countdown";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { bs, cities, type City } from "@/lib/format";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { bs, cities, formatEndsAt, type City } from "@/lib/format";
 
 export const Route = createFileRoute("/")({
   component: Dashboard,
@@ -68,22 +69,18 @@ function Dashboard() {
             Solicitudes de Búsqueda
           </button>
         </div>
-        <div className="inline-flex rounded-md border border-border overflow-hidden ml-auto">
-          <button
-            onClick={() => setCity("todas")}
-            className={`px-3 py-1.5 text-sm ${city === "todas" ? "bg-accent text-foreground" : "bg-card text-muted-foreground"}`}
-          >
-            Todas
-          </button>
-          {cities.map((c) => (
-            <button
-              key={c}
-              onClick={() => setCity(c)}
-              className={`px-3 py-1.5 text-sm border-l border-border ${city === c ? "bg-accent text-foreground" : "bg-card text-muted-foreground"}`}
-            >
-              {c}
-            </button>
-          ))}
+        <div className="ml-auto w-full sm:w-48">
+          <Select value={city} onValueChange={(v) => setCity(v as City | "todas")}>
+            <SelectTrigger className="h-9">
+              <SelectValue placeholder="Ciudad" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="todas">Todas las ciudades</SelectItem>
+              {cities.map((c) => (
+                <SelectItem key={c} value={c}>{c}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         <Link to="/publicar">
           <Button size="sm">+ Publicar</Button>
@@ -209,6 +206,9 @@ function Card({
         <div className="flex items-center justify-between text-xs">
           <span className="text-muted-foreground">{count} {countLabel}</span>
           <Countdown endsAt={endsAt} />
+        </div>
+        <div className="text-[10px] text-muted-foreground">
+          Cierra: {formatEndsAt(endsAt)}
         </div>
       </div>
     </Link>
