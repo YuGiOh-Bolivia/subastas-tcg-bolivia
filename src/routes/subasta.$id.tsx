@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/subasta/$id")({
 
 function SubastaDetail() {
   const { id } = Route.useParams();
-  const { user, profile } = useAuth();
+  const { user, profile, isAdmin } = useAuth();
   const qc = useQueryClient();
   const [amount, setAmount] = useState("");
 
@@ -217,14 +218,16 @@ function SubastaDetail() {
         )}
 
         {canReport && (
-          <ReportBox reportedUserId={a.seller_id} />
+          <ReportBox reportedUserId={a.seller_id} auctionId={a.id} />
         )}
+
+        {isAdmin && <AdminAuctionPanel auctionId={a.id} paused={(a as any).paused ?? false} />}
       </div>
     </main>
   );
 }
 
-function ReportBox({ reportedUserId }: { reportedUserId: string }) {
+function ReportBox({ reportedUserId, auctionId }: { reportedUserId: string; auctionId: string }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -237,7 +240,9 @@ function ReportBox({ reportedUserId }: { reportedUserId: string }) {
       reporter_id: user.id,
       reported_user_id: reportedUserId,
       reason: reason.trim(),
-    });
+      topic: "suspicious_auction",
+      auction_id: auctionId,
+    } as any);
     setBusy(false);
     if (error) return toast.error(error.message);
     toast.success("Reporte enviado");
@@ -262,11 +267,92 @@ function ReportBox({ reportedUserId }: { reportedUserId: string }) {
   );
 }
 
+function AdminAuctionPanel({ auctionId, paused }: { auctionId: string; paused: boolean }) {
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const contact = useQuery({
+    queryKey: ["admin-seller", auctionId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("admin_get_seller_contact" as any, { _auction_id: auctionId });
+      if (error) throw error;
+      const row = Array.isArray(data) ? data[0] : data;
+      return row as any;
+    },
+  });
+  const togglePause = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from("auctions").update({ paused: !paused } as any).eq("id", auctionId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success(paused ? "Subasta reanudada" : "Subasta pausada");
+      qc.invalidateQueries({ queryKey: ["auction", auctionId] });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const del = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from("auctions").delete().eq("id", auctionId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Subasta eliminada");
+      navigate({ to: "/" });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const c = contact.data;
+  const wa = String(c?.whatsapp ?? "").replace(/\D/g, "");
+  return (
+    <div className="border border-destructive/40 rounded-md bg-destructive/5 p-3 space-y-3">
+      <div className="flex items-center gap-2">
+        <Badge variant="destructive">Admin</Badge>
+        <div className="text-sm font-medium">Panel de administrador</div>
+        {paused && <Badge className="bg-yellow-500 hover:bg-yellow-500 text-black">Pausada</Badge>}
+      </div>
+      {contact.isLoading ? (
+        <div className="text-xs text-muted-foreground">Cargando datos del vendedor…</div>
+      ) : c ? (
+        <div className="text-sm space-y-0.5">
+          <div><span className="text-muted-foreground text-xs">Nombre real:</span> {c.full_name ?? "—"}</div>
+          <div><span className="text-muted-foreground text-xs">Usuario:</span> {c.username ?? "—"}</div>
+          <div><span className="text-muted-foreground text-xs">Correo:</span> {c.email ?? "—"}</div>
+          <div><span className="text-muted-foreground text-xs">WhatsApp:</span> {c.whatsapp ?? "—"}</div>
+          <div><span className="text-muted-foreground text-xs">Ciudad:</span> {c.city ?? "—"}</div>
+          {wa && (
+            <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="inline-block pt-1">
+              <Button size="sm" variant="outline">Abrir WhatsApp</Button>
+            </a>
+          )}
+        </div>
+      ) : (
+        <div className="text-xs text-muted-foreground">Sin datos.</div>
+      )}
+      <div className="flex gap-2 flex-wrap pt-1 border-t border-border">
+        <Button size="sm" variant="outline" disabled={togglePause.isPending} onClick={() => togglePause.mutate()}>
+          {paused ? "Reanudar subasta" : "Pausar subasta"}
+        </Button>
+        <Button
+          size="sm"
+          variant="destructive"
+          disabled={del.isPending}
+          onClick={() => {
+            if (confirm("¿Eliminar la subasta definitivamente? Esta acción no se puede deshacer.")) del.mutate();
+          }}
+        >
+          Eliminar subasta
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 function errorMessage(code: string) {
   const map: Record<string, string> = {
     profile_incomplete: "Completa tu perfil primero",
     banned: "Cuenta bloqueada",
     auction_closed: "Subasta cerrada",
+    auction_paused: "Subasta pausada por el administrador",
     request_closed: "Solicitud cerrada",
     self_bid: "No puedes pujar en tu propia subasta",
     self_offer: "No puedes ofertar en tu propia búsqueda",
