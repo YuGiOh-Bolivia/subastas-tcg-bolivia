@@ -30,6 +30,7 @@ export type Database = {
           ends_at: string
           id: string
           image_url: string | null
+          paused: boolean
           seller_id: string
           starting_price: number
           status: Database["public"]["Enums"]["auction_status"]
@@ -49,6 +50,7 @@ export type Database = {
           ends_at: string
           id?: string
           image_url?: string | null
+          paused?: boolean
           seller_id: string
           starting_price: number
           status?: Database["public"]["Enums"]["auction_status"]
@@ -68,6 +70,7 @@ export type Database = {
           ends_at?: string
           id?: string
           image_url?: string | null
+          paused?: boolean
           seller_id?: string
           starting_price?: number
           status?: Database["public"]["Enums"]["auction_status"]
@@ -147,33 +150,46 @@ export type Database = {
       }
       reports: {
         Row: {
+          auction_id: string | null
           created_at: string
           id: string
           reason: string
           reported_user_id: string | null
           reporter_id: string
           status: string
+          topic: string
           transaction_id: string | null
         }
         Insert: {
+          auction_id?: string | null
           created_at?: string
           id?: string
           reason: string
           reported_user_id?: string | null
           reporter_id: string
           status?: string
+          topic?: string
           transaction_id?: string | null
         }
         Update: {
+          auction_id?: string | null
           created_at?: string
           id?: string
           reason?: string
           reported_user_id?: string | null
           reporter_id?: string
           status?: string
+          topic?: string
           transaction_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "reports_auction_id_fkey"
+            columns: ["auction_id"]
+            isOneToOne: false
+            referencedRelation: "auctions"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "reports_transaction_id_fkey"
             columns: ["transaction_id"]
@@ -375,6 +391,51 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_get_seller_contact: {
+        Args: { _auction_id: string }
+        Returns: {
+          city: string
+          email: string
+          full_name: string
+          seller_id: string
+          username: string
+          whatsapp: string
+        }[]
+      }
+      admin_list_reports: {
+        Args: never
+        Returns: {
+          auction_id: string
+          created_at: string
+          id: string
+          reason: string
+          reported_user_id: string
+          reporter_city: string
+          reporter_email: string
+          reporter_full_name: string
+          reporter_id: string
+          reporter_username: string
+          reporter_whatsapp: string
+          status: string
+          topic: string
+          transaction_id: string
+        }[]
+      }
+      admin_list_users: {
+        Args: { _search?: string }
+        Returns: {
+          banned: boolean
+          city: string
+          email: string
+          full_name: string
+          id: string
+          rating_avg: number
+          rating_count: number
+          roles: string[]
+          username: string
+          whatsapp: string
+        }[]
+      }
       close_auction_if_expired: { Args: { _id: string }; Returns: undefined }
       close_expired: { Args: never; Returns: number }
       close_request_if_expired: { Args: { _id: string }; Returns: undefined }
@@ -411,6 +472,7 @@ export type Database = {
           ends_at: string
           id: string
           image_url: string | null
+          paused: boolean
           seller_id: string
           starting_price: number
           status: Database["public"]["Enums"]["auction_status"]
