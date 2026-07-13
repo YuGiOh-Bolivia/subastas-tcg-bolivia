@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -69,9 +70,9 @@ function ReportsTab() {
   const q = useQuery({
     queryKey: ["admin-reports"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("reports").select("*").order("created_at", { ascending: false });
+      const { data, error } = await supabase.rpc("admin_list_reports" as any);
       if (error) throw error;
-      return data;
+      return (data ?? []) as any[];
     },
   });
   const resolve = useMutation({
@@ -79,31 +80,70 @@ function ReportsTab() {
       const { error } = await supabase.from("reports").update({ status }).eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-reports"] }),
+    onSuccess: () => {
+      toast.success("Reporte actualizado");
+      qc.invalidateQueries({ queryKey: ["admin-reports"] });
+    },
+    onError: (e: any) => toast.error(e.message),
   });
+  const topicLabel = (t: string) => ({
+    bug: "Bug",
+    suggestion: "Sugerencia",
+    suspicious_auction: "Subasta sospechosa",
+    other: "Otro",
+  }[t] ?? t);
+  const statusBadge = (s: string) => {
+    if (s === "resolved") return <Badge className="bg-green-600 hover:bg-green-600">Resuelto</Badge>;
+    if (s === "dismissed") return <Badge variant="secondary">Descartado</Badge>;
+    return <Badge className="bg-yellow-500 hover:bg-yellow-500 text-black">Pendiente</Badge>;
+  };
   return (
-    <div className="border border-border rounded-md bg-card divide-y divide-border">
-      {q.data?.map((r) => (
-        <div key={r.id} className="p-3 space-y-1">
-          <div className="flex justify-between text-sm">
-            <div>
-              <Badge variant="outline">{r.status}</Badge>
-              <span className="ml-2 text-muted-foreground text-xs tabular">
-                Reporter {r.reporter_id.slice(0, 8)} · Reported {r.reported_user_id?.slice(0, 8) ?? "—"}
-              </span>
+    <div className="space-y-3">
+      {q.data?.map((r) => {
+        const wa = (r.reporter_whatsapp || "").replace(/\D/g, "");
+        const msg = encodeURIComponent(`Hola ${r.reporter_username ?? ""}, sobre tu reporte en TCG.BO`);
+        return (
+          <div key={r.id} className="border border-border rounded-md bg-card p-3 space-y-2">
+            <div className="flex justify-between items-start gap-2 flex-wrap">
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-2 flex-wrap">
+                  {statusBadge(r.status)}
+                  <Badge variant="outline">{topicLabel(r.topic ?? "other")}</Badge>
+                  <span className="text-xs text-muted-foreground tabular">#{r.id.slice(0, 8)}</span>
+                </div>
+                <div className="text-sm font-medium">{r.reporter_full_name ?? r.reporter_username ?? "—"}</div>
+                <div className="text-xs text-muted-foreground">
+                  {r.reporter_email ?? "sin correo"} · {r.reporter_city ?? "—"} · WA {r.reporter_whatsapp ?? "—"}
+                </div>
+              </div>
+              <div className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleString()}</div>
             </div>
-            <div className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleString()}</div>
+            <div className="text-sm whitespace-pre-wrap">{r.reason}</div>
+            <div className="flex gap-2 flex-wrap">
+              {wa && (
+                <a href={`https://wa.me/${wa}?text=${msg}`} target="_blank" rel="noreferrer">
+                  <Button size="sm" variant="outline">WhatsApp</Button>
+                </a>
+              )}
+              {r.auction_id && (
+                <Link to="/subasta/$id" params={{ id: r.auction_id }}>
+                  <Button size="sm" variant="outline">Ir a la subasta reportada</Button>
+                </Link>
+              )}
+              {r.status !== "resolved" ? (
+                <Button size="sm" className="bg-green-600 hover:bg-green-700" onClick={() => resolve.mutate({ id: r.id, status: "resolved" })}>
+                  Marcar resuelto
+                </Button>
+              ) : (
+                <Button size="sm" variant="ghost" onClick={() => resolve.mutate({ id: r.id, status: "open" })}>
+                  Reabrir
+                </Button>
+              )}
+            </div>
           </div>
-          <div className="text-sm">{r.reason}</div>
-          {r.status === "open" && (
-            <div className="flex gap-2">
-              <Button size="sm" variant="outline" onClick={() => resolve.mutate({ id: r.id, status: "resolved" })}>Resolver</Button>
-              <Button size="sm" variant="ghost" onClick={() => resolve.mutate({ id: r.id, status: "dismissed" })}>Descartar</Button>
-            </div>
-          )}
-        </div>
-      ))}
-      {q.data?.length === 0 && <div className="p-4 text-sm text-muted-foreground">Sin reportes.</div>}
+        );
+      })}
+      {q.data?.length === 0 && <div className="p-4 text-sm text-muted-foreground border border-border rounded-md bg-card">Sin reportes.</div>}
     </div>
   );
 }
@@ -114,19 +154,9 @@ function UsersTab() {
   const q = useQuery({
     queryKey: ["admin-users", search],
     queryFn: async () => {
-      let query = supabase.from("profiles").select("id, username, full_name, whatsapp, city, banned, rating_avg, rating_count").order("created_at", { ascending: false }).limit(100);
-      if (search) query = query.ilike("username", `%${search}%`);
-      const { data, error } = await query;
+      const { data, error } = await supabase.rpc("admin_list_users" as any, { _search: search || null });
       if (error) throw error;
-      const ids = (data ?? []).map((u) => u.id);
-      const { data: roles } = ids.length
-        ? await supabase.from("user_roles").select("user_id, role").in("user_id", ids)
-        : { data: [] as { user_id: string; role: string }[] };
-      const byUser: Record<string, string[]> = {};
-      (roles ?? []).forEach((r) => {
-        byUser[r.user_id] = [...(byUser[r.user_id] ?? []), r.role];
-      });
-      return (data ?? []).map((u) => ({ ...u, roles: byUser[u.id] ?? [] }));
+      return ((data ?? []) as any[]).map((u) => ({ ...u, roles: u.roles ?? [] }));
     },
   });
   const ban = useMutation({
@@ -163,6 +193,7 @@ function UsersTab() {
           <div key={u.id} className="p-3 flex justify-between items-center gap-3 text-sm flex-wrap">
             <div>
               <div className="font-medium">{u.username ?? <span className="text-muted-foreground">sin username</span>} {u.banned && <Badge className="ml-1" variant="destructive">Baneado</Badge>}</div>
+              <div className="text-xs text-muted-foreground tabular">{u.email ?? "sin correo"}</div>
               <div className="text-xs text-muted-foreground tabular">{u.full_name ?? "—"} · {u.city ?? "—"} · WA {u.whatsapp ?? "—"} · ★ {u.rating_avg} ({u.rating_count})</div>
             </div>
             <div className="flex items-center gap-2">
