@@ -76,7 +76,7 @@ export function TopNav() {
                       <Link to="/mis-subastas" className="px-3 py-2 rounded hover:bg-muted">Mis transacciones</Link>
                     </SheetClose>
                     <SheetClose asChild>
-                      <Link to="/reportes" className="px-3 py-2 rounded hover:bg-muted">Reportes</Link>
+                      <Link to="/reportes" className="px-3 py-2 rounded hover:bg-muted">Enviar reporte</Link>
                     </SheetClose>
                     {isAdmin && (
                       <SheetClose asChild>
