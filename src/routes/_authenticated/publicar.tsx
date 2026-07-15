@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { CardImageInput } from "@/components/CardImageInput";
+import { CardImagesInput, type UploadedImage } from "@/components/CardImagesInput";
 import { cities } from "@/lib/format";
 import { toast } from "sonner";
 
@@ -23,7 +23,7 @@ function Publicar() {
   const [mode, setMode] = useState<"subasta" | "busqueda">("subasta");
   const [cardName, setCardName] = useState("");
   const [description, setDescription] = useState("");
-  const [image, setImage] = useState("");
+  const [images, setImages] = useState<UploadedImage[]>([]);
   const [city, setCity] = useState<string>(profile?.city ?? "");
   const [inPerson, setInPerson] = useState(true);
   const [shipping, setShipping] = useState(false);
@@ -37,6 +37,7 @@ function Publicar() {
   };
   const [endsAtLocal, setEndsAtLocal] = useState<string>(defaultEnd());
   const [antiSniper, setAntiSniper] = useState(true);
+  const [tiered, setTiered] = useState(false);
   const [bidIncrement, setBidIncrement] = useState<"5" | "2" | "1">("5");
   const [busy, setBusy] = useState(false);
 
@@ -63,7 +64,10 @@ function Publicar() {
           seller_id: user.id,
           card_name: cardName.trim(),
           description: description.trim() || null,
-          image_url: image || null,
+          image_url: images[0]?.url ?? null,
+          images: images.map((i) => i.url),
+          image_paths: images.map((i) => i.path),
+          tiered,
           city: city as any,
           delivery_in_person: inPerson,
           delivery_shipping: shipping,
@@ -72,7 +76,7 @@ function Publicar() {
           ends_at,
           anti_sniper: antiSniper,
           bid_increment: parseInt(bidIncrement),
-        })
+        } as any)
         .select("id")
         .single();
       setBusy(false);
@@ -85,7 +89,7 @@ function Publicar() {
           requester_id: user.id,
           card_name: cardName.trim(),
           description: description.trim() || null,
-          image_url: image || null,
+          image_url: images[0]?.url ?? null,
           city: city as any,
           delivery_in_person: inPerson,
           delivery_shipping: shipping,
@@ -123,7 +127,7 @@ function Publicar() {
             placeholder="Ej: Condición de la carta, expansión, rareza o detalle del accesorio"
           />
         </div>
-        <div><Label>Imagen</Label><CardImageInput value={image} onChange={setImage} /></div>
+        <div><Label>Imágenes (hasta 5)</Label><CardImagesInput value={images} onChange={setImages} max={5} /></div>
         <div>
           <Label>Ciudad</Label>
           <Select value={city} onValueChange={setCity}>
@@ -177,6 +181,12 @@ function Publicar() {
           <Checkbox checked={antiSniper} onCheckedChange={(v) => setAntiSniper(!!v)} />
           <span>Anti-sniper: extender 10 minutos si hay actividad en los últimos 5 minutos.</span>
         </label>
+        {mode === "subasta" && (
+          <label className="flex items-start gap-2 text-sm">
+            <Checkbox checked={tiered} onCheckedChange={(v) => setTiered(!!v)} />
+            <span>Subasta con lote escalonado / condiciones especiales (se destacará con un aviso).</span>
+          </label>
+        )}
         <Button type="submit" disabled={busy || !city} className="w-full">
           {busy ? "…" : "Publicar"}
         </Button>
