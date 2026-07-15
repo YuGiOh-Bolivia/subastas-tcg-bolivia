@@ -29,11 +29,15 @@ export type Database = {
           description: string | null
           ends_at: string
           id: string
+          image_paths: string[]
           image_url: string | null
+          images: string[]
+          images_purged: boolean
           paused: boolean
           seller_id: string
           starting_price: number
           status: Database["public"]["Enums"]["auction_status"]
+          tiered: boolean
         }
         Insert: {
           anti_sniper?: boolean
@@ -49,11 +53,15 @@ export type Database = {
           description?: string | null
           ends_at: string
           id?: string
+          image_paths?: string[]
           image_url?: string | null
+          images?: string[]
+          images_purged?: boolean
           paused?: boolean
           seller_id: string
           starting_price: number
           status?: Database["public"]["Enums"]["auction_status"]
+          tiered?: boolean
         }
         Update: {
           anti_sniper?: boolean
@@ -69,11 +77,15 @@ export type Database = {
           description?: string | null
           ends_at?: string
           id?: string
+          image_paths?: string[]
           image_url?: string | null
+          images?: string[]
+          images_purged?: boolean
           paused?: boolean
           seller_id?: string
           starting_price?: number
           status?: Database["public"]["Enums"]["auction_status"]
+          tiered?: boolean
         }
         Relationships: []
       }
@@ -294,30 +306,39 @@ export type Database = {
           buyer_id: string
           card_name: string
           completed_at: string
+          delivered_at: string | null
+          delivered_by: string | null
           final_price: number
           id: string
           request_id: string | null
           seller_id: string
+          status: string
         }
         Insert: {
           auction_id?: string | null
           buyer_id: string
           card_name: string
           completed_at?: string
+          delivered_at?: string | null
+          delivered_by?: string | null
           final_price: number
           id?: string
           request_id?: string | null
           seller_id: string
+          status?: string
         }
         Update: {
           auction_id?: string | null
           buyer_id?: string
           card_name?: string
           completed_at?: string
+          delivered_at?: string | null
+          delivered_by?: string | null
           final_price?: number
           id?: string
           request_id?: string | null
           seller_id?: string
+          status?: string
         }
         Relationships: [
           {
@@ -402,6 +423,19 @@ export type Database = {
           whatsapp: string
         }[]
       }
+      admin_list_bids: {
+        Args: { _auction_id: string }
+        Returns: {
+          amount: number
+          bidder_email: string
+          bidder_full_name: string
+          bidder_id: string
+          bidder_username: string
+          bidder_whatsapp: string
+          created_at: string
+          id: string
+        }[]
+      }
       admin_list_reports: {
         Args: never
         Returns: {
@@ -436,12 +470,28 @@ export type Database = {
           whatsapp: string
         }[]
       }
+      admin_purge_auction_images: {
+        Args: { _auction_id: string }
+        Returns: {
+          path: string
+        }[]
+      }
       close_auction_if_expired: { Args: { _id: string }; Returns: undefined }
       close_expired: { Args: never; Returns: number }
       close_request_if_expired: { Args: { _id: string }; Returns: undefined }
       get_contact_for_transaction: {
         Args: { _tx_id: string }
         Returns: {
+          counterpart_id: string
+          counterpart_username: string
+          counterpart_whatsapp: string
+          is_seller: boolean
+        }[]
+      }
+      get_transaction_details: {
+        Args: { _tx_id: string }
+        Returns: {
+          counterpart_full_name: string
           counterpart_id: string
           counterpart_username: string
           counterpart_whatsapp: string
@@ -471,11 +521,15 @@ export type Database = {
           description: string | null
           ends_at: string
           id: string
+          image_paths: string[]
           image_url: string | null
+          images: string[]
+          images_purged: boolean
           paused: boolean
           seller_id: string
           starting_price: number
           status: Database["public"]["Enums"]["auction_status"]
+          tiered: boolean
         }
         SetofOptions: {
           from: "*"
