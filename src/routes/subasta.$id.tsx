@@ -376,9 +376,54 @@ function AdminAuctionPanel({
       ) : (
         <div className="text-xs text-muted-foreground">Sin datos.</div>
       )}
+      <Collapsible>
+        <CollapsibleTrigger asChild>
+          <Button variant="outline" size="sm" className="w-full justify-between">
+            <span>Historial de pujas ({bidsHistory.data?.length ?? "…"})</span>
+            <span aria-hidden>▾</span>
+          </Button>
+        </CollapsibleTrigger>
+        <CollapsibleContent className="mt-2 border border-border rounded-md bg-card divide-y divide-border">
+          {bidsHistory.isLoading && <div className="p-3 text-xs text-muted-foreground">Cargando…</div>}
+          {bidsHistory.data?.length === 0 && <div className="p-3 text-xs text-muted-foreground">Sin pujas.</div>}
+          {bidsHistory.data?.map((b) => {
+            const bwa = String(b.bidder_whatsapp ?? "").replace(/\D/g, "");
+            return (
+              <div key={b.id} className="p-2 text-xs space-y-0.5">
+                <div className="flex justify-between">
+                  <span className="font-medium tabular text-primary">{bs(b.amount)}</span>
+                  <span className="text-muted-foreground">{new Date(b.created_at).toLocaleString()}</span>
+                </div>
+                <div>
+                  {b.bidder_full_name ?? b.bidder_username ?? "—"}
+                  {b.bidder_username && b.bidder_full_name ? (
+                    <span className="text-muted-foreground"> · @{b.bidder_username}</span>
+                  ) : null}
+                </div>
+                <div className="text-muted-foreground">
+                  WA {b.bidder_whatsapp ?? "—"}
+                  {bwa && (
+                    <a href={`https://wa.me/${bwa}`} target="_blank" rel="noreferrer" className="text-primary ml-2 underline">Abrir</a>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </CollapsibleContent>
+      </Collapsible>
       <div className="flex gap-2 flex-wrap pt-1 border-t border-border">
         <Button size="sm" variant="outline" disabled={togglePause.isPending} onClick={() => togglePause.mutate()}>
           {paused ? "Reanudar subasta" : "Pausar subasta"}
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={purge.isPending || imagesPurged}
+          onClick={() => {
+            if (confirm("Se eliminarán las imágenes del almacenamiento pero se conservarán los datos de la subasta. ¿Continuar?")) purge.mutate();
+          }}
+        >
+          {imagesPurged ? "Imágenes ya archivadas" : "Purgar imágenes (conservar datos)"}
         </Button>
         <Button
           size="sm"
