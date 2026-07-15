@@ -12,6 +12,8 @@ import { Badge } from "@/components/ui/badge";
 import { bs } from "@/lib/format";
 import { toast } from "sonner";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { AuctionGallery } from "@/components/AuctionGallery";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 export const Route = createFileRoute("/subasta/$id")({
   component: SubastaDetail,
@@ -111,9 +113,11 @@ function SubastaDetail() {
   return (
     <main className="max-w-4xl mx-auto px-4 py-6 grid md:grid-cols-2 gap-6">
       <div className="border border-border rounded-md bg-card overflow-hidden">
-        {a.image_url
-          ? <img src={a.image_url} alt={a.card_name} className="w-full aspect-[3/4] object-cover" />
-          : <div className="w-full aspect-[3/4] flex items-center justify-center text-muted-foreground">Sin imagen</div>}
+        <AuctionGallery
+          images={(a as any).images?.length ? (a as any).images : (a.image_url ? [a.image_url] : [])}
+          purged={(a as any).images_purged ?? false}
+          alt={a.card_name}
+        />
       </div>
       <div className="space-y-4">
         <div>
@@ -122,6 +126,9 @@ function SubastaDetail() {
             {a.delivery_in_person && <Badge variant="outline">Persona</Badge>}
             {a.delivery_shipping && <Badge variant="outline">Envío</Badge>}
             {a.anti_sniper && <Badge variant="outline">Anti-sniper</Badge>}
+            {(a as any).tiered && (
+              <Badge className="bg-amber-500 hover:bg-amber-500 text-black">Escalonada / condiciones</Badge>
+            )}
           </div>
           <h1 className="text-xl font-semibold">{a.card_name}</h1>
           {a.description && <p className="text-sm text-muted-foreground mt-1 whitespace-pre-wrap">{a.description}</p>}
