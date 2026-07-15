@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Countdown } from "@/components/Countdown";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { TransactionDetailsDialog } from "@/components/TransactionDetailsDialog";
 import { bs } from "@/lib/format";
 import { toast } from "sonner";
 
@@ -118,6 +118,9 @@ function MisSubastas() {
                   <div className="text-xs text-muted-foreground">
                     {t.seller_id === user?.id ? "Vendiste" : "Compraste"} · {new Date(t.completed_at).toLocaleString()}
                   </div>
+                  {t.status === "delivered" && (
+                    <Badge className="mt-1 bg-green-600 hover:bg-green-600">Entregada</Badge>
+                  )}
                   <div className="tabular text-primary mt-1 sm:hidden">{bs(t.final_price)}</div>
                 </div>
                 <Button
@@ -133,12 +136,7 @@ function MisSubastas() {
               </div>
               <div className="hidden sm:block tabular text-primary">{bs(t.final_price)}</div>
               <div className="w-full sm:w-40">
-                <WhatsAppButton
-                  txId={t.id}
-                  cardName={t.card_name}
-                  finalPrice={Number(t.final_price)}
-                  label="WhatsApp"
-                />
+                <TransactionDetailsDialog tx={t as any} />
               </div>
             </div>
           ))}

@@ -24,7 +24,7 @@ function Dashboard() {
     queryFn: async () => {
       let q = supabase
         .from("auctions")
-        .select("id, card_name, image_url, city, current_price, ends_at, status, bid_count")
+        .select("id, card_name, image_url, images, tiered, city, current_price, ends_at, status, bid_count")
         .eq("status", "active")
         .order("ends_at", { ascending: true })
         .limit(60);
@@ -98,7 +98,8 @@ function Dashboard() {
               key={a.id}
               to="/subasta/$id"
               params={{ id: a.id }}
-              image={a.image_url}
+              image={(a as any).images?.[0] ?? a.image_url}
+              tiered={(a as any).tiered ?? false}
               name={a.card_name}
               city={a.city}
               priceLabel="Puja actual"
@@ -161,6 +162,7 @@ function Card({
   to,
   params,
   image,
+  tiered,
   name,
   city,
   priceLabel,
@@ -173,6 +175,7 @@ function Card({
   to: "/subasta/$id" | "/busqueda/$id";
   params: { id: string };
   image: string | null;
+  tiered?: boolean;
   name: string;
   city: string;
   priceLabel: string;
@@ -199,6 +202,7 @@ function Card({
         <div className="flex items-center justify-between gap-1">
           <Badge variant="outline" className="text-[10px] px-1.5 py-0">{city}</Badge>
           {inverse && <Badge className="bg-warning/20 text-[10px] px-1.5 py-0" style={{ background: "oklch(0.78 0.16 65 / 0.15)", color: "oklch(0.78 0.16 65)" }}>Inversa</Badge>}
+          {tiered && <Badge className="text-[10px] px-1.5 py-0 bg-amber-500 hover:bg-amber-500 text-black">Escalonada</Badge>}
         </div>
         <div className="text-sm font-medium truncate" title={name}>{name}</div>
         <div className="text-[10px] uppercase text-muted-foreground tracking-wide">{priceLabel}</div>
