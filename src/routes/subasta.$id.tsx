@@ -228,7 +228,14 @@ function SubastaDetail() {
           <ReportBox reportedUserId={a.seller_id} auctionId={a.id} />
         )}
 
-        {isAdmin && <AdminAuctionPanel auctionId={a.id} paused={(a as any).paused ?? false} />}
+        {isAdmin && (
+          <AdminAuctionPanel
+            auctionId={a.id}
+            paused={(a as any).paused ?? false}
+            imagePaths={(a as any).image_paths ?? []}
+            imagesPurged={(a as any).images_purged ?? false}
+          />
+        )}
       </div>
     </main>
   );
@@ -274,7 +281,17 @@ function ReportBox({ reportedUserId, auctionId }: { reportedUserId: string; auct
   );
 }
 
-function AdminAuctionPanel({ auctionId, paused }: { auctionId: string; paused: boolean }) {
+function AdminAuctionPanel({
+  auctionId,
+  paused,
+  imagePaths,
+  imagesPurged,
+}: {
+  auctionId: string;
+  paused: boolean;
+  imagePaths: string[];
+  imagesPurged: boolean;
+}) {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const contact = useQuery({
@@ -284,6 +301,14 @@ function AdminAuctionPanel({ auctionId, paused }: { auctionId: string; paused: b
       if (error) throw error;
       const row = Array.isArray(data) ? data[0] : data;
       return row as any;
+    },
+  });
+  const bidsHistory = useQuery({
+    queryKey: ["admin-bids", auctionId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("admin_list_bids" as any, { _auction_id: auctionId });
+      if (error) throw error;
+      return (data ?? []) as any[];
     },
   });
   const togglePause = useMutation({
@@ -299,12 +324,28 @@ function AdminAuctionPanel({ auctionId, paused }: { auctionId: string; paused: b
   });
   const del = useMutation({
     mutationFn: async () => {
+      if (imagePaths?.length) {
+        await supabase.storage.from("card-images").remove(imagePaths);
+      }
       const { error } = await supabase.from("auctions").delete().eq("id", auctionId);
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("Subasta eliminada");
+      toast.success("Subasta e imágenes eliminadas");
       navigate({ to: "/" });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const purge = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.rpc("admin_purge_auction_images" as any, { _auction_id: auctionId });
+      if (error) throw error;
+      const paths = ((data ?? []) as any[]).map((r) => r.path).filter(Boolean);
+      if (paths.length) await supabase.storage.from("card-images").remove(paths);
+    },
+    onSuccess: () => {
+      toast.success("Imágenes purgadas del almacenamiento");
+      qc.invalidateQueries({ queryKey: ["auction", auctionId] });
     },
     onError: (e: any) => toast.error(e.message),
   });
