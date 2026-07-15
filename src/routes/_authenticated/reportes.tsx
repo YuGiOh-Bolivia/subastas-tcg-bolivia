@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,7 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/reportes")({
   component: Reportes,
+  validateSearch: z.object({ tx: z.string().uuid().optional() }),
 });
 
 const TOPICS = [
@@ -20,7 +22,8 @@ const TOPICS = [
 
 function Reportes() {
   const { user } = useAuth();
-  const [topic, setTopic] = useState("bug");
+  const { tx } = Route.useSearch();
+  const [topic, setTopic] = useState(tx ? "other" : "bug");
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -33,17 +36,23 @@ function Reportes() {
       reporter_id: user.id,
       reason: reason.trim(),
       topic,
+      transaction_id: tx ?? null,
     } as any);
     setBusy(false);
     if (error) return toast.error(error.message);
     toast.success("Reporte enviado. Gracias.");
     setReason("");
-    setTopic("bug");
+    if (!tx) setTopic("bug");
   };
 
   return (
     <main className="max-w-2xl mx-auto px-4 py-6">
       <h1 className="text-lg font-semibold mb-1">Enviar reporte</h1>
+      {tx && (
+        <div className="mb-3 text-xs border border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300 rounded-md px-3 py-2">
+          Reportando incumplimiento de la transacción <span className="tabular">#{tx.slice(0, 8)}</span>.
+        </div>
+      )}
       <p className="text-sm text-muted-foreground mb-4">
         Envía un reporte al administrador. Nos pondremos en contacto por WhatsApp si es necesario.
       </p>
