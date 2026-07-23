@@ -9,61 +9,36 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as SubastaIdRouteImport } from './routes/subasta.$id'
-import { Route as PerfilCompletarRouteImport } from './routes/perfil.completar'
-import { Route as BusquedaIdRouteImport } from './routes/busqueda.$id'
-import { Route as AuthenticatedReportesRouteImport } from './routes/_authenticated/reportes'
-import { Route as AuthenticatedPublicarRouteImport } from './routes/_authenticated/publicar'
-import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
-import { Route as AuthenticatedMisSubastasRouteImport } from './routes/_authenticated/mis-subastas'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedMisSubastasRouteImport } from './routes/_authenticated/mis-subastas'
+import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
+import { Route as AuthenticatedPublicarRouteImport } from './routes/_authenticated/publicar'
+import { Route as AuthenticatedReportesRouteImport } from './routes/_authenticated/reportes'
+import { Route as BusquedaIdRouteImport } from './routes/busqueda.$id'
+import { Route as PerfilCompletarRouteImport } from './routes/perfil.completar'
+import { Route as SubastaIdRouteImport } from './routes/subasta.$id'
 import { Route as ApiPublicCronCloseExpiredRouteImport } from './routes/api/public/cron/close-expired'
 
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SubastaIdRoute = SubastaIdRouteImport.update({
-  id: '/subasta/$id',
-  path: '/subasta/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PerfilCompletarRoute = PerfilCompletarRouteImport.update({
-  id: '/perfil/completar',
-  path: '/perfil/completar',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BusquedaIdRoute = BusquedaIdRouteImport.update({
-  id: '/busqueda/$id',
-  path: '/busqueda/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedReportesRoute = AuthenticatedReportesRouteImport.update({
-  id: '/reportes',
-  path: '/reportes',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedPublicarRoute = AuthenticatedPublicarRouteImport.update({
-  id: '/publicar',
-  path: '/publicar',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedPerfilRoute = AuthenticatedPerfilRouteImport.update({
-  id: '/perfil',
-  path: '/perfil',
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedMisSubastasRoute =
@@ -72,10 +47,35 @@ const AuthenticatedMisSubastasRoute =
     path: '/mis-subastas',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const AuthenticatedPerfilRoute = AuthenticatedPerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPublicarRoute = AuthenticatedPublicarRouteImport.update({
+  id: '/publicar',
+  path: '/publicar',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedReportesRoute = AuthenticatedReportesRouteImport.update({
+  id: '/reportes',
+  path: '/reportes',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const BusquedaIdRoute = BusquedaIdRouteImport.update({
+  id: '/busqueda/$id',
+  path: '/busqueda/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PerfilCompletarRoute = PerfilCompletarRouteImport.update({
+  id: '/perfil/completar',
+  path: '/perfil/completar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SubastaIdRoute = SubastaIdRouteImport.update({
+  id: '/subasta/$id',
+  path: '/subasta/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicCronCloseExpiredRoute =
   ApiPublicCronCloseExpiredRouteImport.update({
@@ -180,11 +180,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -194,53 +194,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/subasta/$id': {
-      id: '/subasta/$id'
-      path: '/subasta/$id'
-      fullPath: '/subasta/$id'
-      preLoaderRoute: typeof SubastaIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/perfil/completar': {
-      id: '/perfil/completar'
-      path: '/perfil/completar'
-      fullPath: '/perfil/completar'
-      preLoaderRoute: typeof PerfilCompletarRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/busqueda/$id': {
-      id: '/busqueda/$id'
-      path: '/busqueda/$id'
-      fullPath: '/busqueda/$id'
-      preLoaderRoute: typeof BusquedaIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/reportes': {
-      id: '/_authenticated/reportes'
-      path: '/reportes'
-      fullPath: '/reportes'
-      preLoaderRoute: typeof AuthenticatedReportesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/publicar': {
-      id: '/_authenticated/publicar'
-      path: '/publicar'
-      fullPath: '/publicar'
-      preLoaderRoute: typeof AuthenticatedPublicarRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/perfil': {
-      id: '/_authenticated/perfil'
-      path: '/perfil'
-      fullPath: '/perfil'
-      preLoaderRoute: typeof AuthenticatedPerfilRouteImport
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/mis-subastas': {
@@ -250,12 +215,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMisSubastasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/admin': {
-      id: '/_authenticated/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+    '/_authenticated/perfil': {
+      id: '/_authenticated/perfil'
+      path: '/perfil'
+      fullPath: '/perfil'
+      preLoaderRoute: typeof AuthenticatedPerfilRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/publicar': {
+      id: '/_authenticated/publicar'
+      path: '/publicar'
+      fullPath: '/publicar'
+      preLoaderRoute: typeof AuthenticatedPublicarRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/reportes': {
+      id: '/_authenticated/reportes'
+      path: '/reportes'
+      fullPath: '/reportes'
+      preLoaderRoute: typeof AuthenticatedReportesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/busqueda/$id': {
+      id: '/busqueda/$id'
+      path: '/busqueda/$id'
+      fullPath: '/busqueda/$id'
+      preLoaderRoute: typeof BusquedaIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/perfil/completar': {
+      id: '/perfil/completar'
+      path: '/perfil/completar'
+      fullPath: '/perfil/completar'
+      preLoaderRoute: typeof PerfilCompletarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/subasta/$id': {
+      id: '/subasta/$id'
+      path: '/subasta/$id'
+      fullPath: '/subasta/$id'
+      preLoaderRoute: typeof SubastaIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/cron/close-expired': {
       id: '/api/public/cron/close-expired'
@@ -298,3 +298,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
